@@ -1,5 +1,5 @@
 // Dev only: draws staged moments side by side so the art and effects can be checked at a glance.
-import * as sim from '/js/sim.js'; import * as W from '/js/world.js'; import * as lv from '/js/level.js';
+const el = document.querySelector('[data-b]'), J = '/b/' + el.dataset.b + (+el.dataset.n ? '~' + el.dataset.n : '') + '/js/'; const [sim, W, lv] = await Promise.all(['sim', 'world', 'level'].map(f => import(J + f + '.js')));
 const cv = document.getElementById('c'), big = document.createElement('canvas'); big.width = 1024; big.height = 896; const g = big.getContext('2d'); let n = 0;
 const shot = s => { W.draw(s, {}); g.drawImage(cv, (n % 4) * 256, (n >> 2) * 224); n++; };
 const mk = (sc, off, me = 0) => { const s = sim.newGame(11, [0, 1, 2].map(i => +(i === me))); W.resetView(me); W.V.showMe = true; W.V.intro = 0; const z = lv.SCENES.find(q => q.n === sc).x + off; s.cam = z; s.zi = lv.ZONES.findIndex(q => q.x >= z); if (s.zi < 0) s.zi = lv.ZONES.length; s.ni = lv.ITEMS.findIndex(i => i.x > z); if (s.ni < 0) s.ni = 999; s.fb = 2; s.pl.forEach((p, i) => { p.x = z + 70 + i * 36; }); return s; };

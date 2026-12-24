@@ -1,15 +1,18 @@
 // Pixel drawing helpers: sprites, bitmap font, scene layers.
 export const VW = 256, VH = 224;
 export let ctx, M, S; let atlas, white, gold, blue; const layers = {}, glyphs = {};
+// everything loads from the same numbered folder as this file; a hiccup gets a few more tries
+const BASE = new URL('../assets/', import.meta.url).href;
+async function again(f) { for (let n = 0; ; n++) try { return await f(n ? '?r=' + n : ''); } catch (e) { if (n > 4) throw e; await new Promise(r => setTimeout(r, 500 + n * 500)); } }
 const img = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error('Could not load ' + src)); i.src = src; });
 export const canvas = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
 function tint(src, col) { const c = canvas(src.width, src.height), g = c.getContext('2d'); g.drawImage(src, 0, 0); g.globalCompositeOperation = 'source-in'; g.fillStyle = col; g.fillRect(0, 0, c.width, c.height); return c; }
 export async function load(cv, onProgress) {
   ctx = cv.getContext('2d', { alpha: false }); ctx.imageSmoothingEnabled = false;
-  M = await (await fetch('assets/meta.json')).json(); S = M.sprites;
+  M = await again(async q => { const r = await fetch(BASE + 'meta.json' + q); if (!r.ok) throw new Error('meta ' + r.status); return r.json(); }); S = M.sprites;
   const names = Object.keys(M.scenes); let n = 0; const total = names.length * 3 + 1, tick = v => { onProgress(++n / total); return v; };
-  await Promise.all([img('assets/sprites.png?v=' + M.v).then(i => { atlas = tick(i); white = tint(i, '#fff'); gold = tint(i, '#ffd54a'); blue = tint(i, '#7fd0ff'); }),
-    ...names.flatMap(k => ['f', 'm', 'g'].map(l => img(`assets/${k}_${l}.png?v=${M.v}`).then(i => { layers[k + l] = tick(i); })))]);
+  await Promise.all([again(q => img(BASE + 'sprites.png' + q)).then(i => { atlas = tick(i); white = tint(i, '#fff'); gold = tint(i, '#ffd54a'); blue = tint(i, '#7fd0ff'); }),
+    ...names.flatMap(k => ['f', 'm', 'g'].map(l => again(q => img(`${BASE}${k}_${l}.png${q}`)).then(i => { layers[k + l] = tick(i); })))]);
 }
 export function spr(name, x, y, f = 1, fx = '', a = 1, g = ctx) {
   const m = S[name]; if (!m) return; x = Math.round(x); y = Math.round(y);

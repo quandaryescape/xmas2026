@@ -6,13 +6,18 @@ const TYPE = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; cha
 const files = new Map();
 function load(dir = '') { for (const f of fs.readdirSync(path.join(ROOT, dir), { withFileTypes: true })) { const p = dir + '/' + f.name; if (f.isDirectory()) load(p); else { const b = fs.readFileSync(path.join(ROOT, p)), e = path.extname(p); files.set(p, { b, z: e === '.png' ? null : zlib.gzipSync(b, { level: 9 }), type: TYPE[e] || 'application/octet-stream', tag: '"' + crypto.createHash('sha1').update(b).digest('base64url') + '"' }); } } }
 load();
-function fresh(p) { if (p === '/test/gallery.js') return { b: fs.readFileSync(path.join(ROOT, '../test/gallery.js')), z: null, type: TYPE['.js'], tag: '"' + Date.now() + '"' }; const f = files.get(p); if (f) { f.b = fs.readFileSync(path.join(ROOT, p)); f.z = null; f.tag = '"' + crypto.createHash('sha1').update(f.b).digest('base64url') + '"'; } return f; }      // local edits show up on refresh
+// Every build gets its own folder, /b/<id>/..., which browsers and Cloudflare may keep forever. Pages are never kept, so nobody can mix old code with new art.
+const BUILD = crypto.createHash('sha1').update([...files].sort((a, b) => a[0] < b[0] ? -1 : 1).map(([p, f]) => p + f.tag).join()).digest('hex').slice(0, 10);
+function page(f) { f.b = Buffer.from(f.b.toString().replaceAll('%B%', BUILD)); f.z = zlib.gzipSync(f.b, { level: 9 }); return f; }
+page(files.get('/index.html'));
+function fresh(p) { if (p === '/test/gallery.js') return { b: fs.readFileSync(path.join(ROOT, '../test/gallery.js')), z: null, type: TYPE['.js'], tag: '"' + Date.now() + '"' }; const f = files.get(p); if (f) { f.b = fs.readFileSync(path.join(ROOT, p)); f.z = null; f.tag = '"' + crypto.createHash('sha1').update(f.b).digest('base64url') + '"'; if (p === '/index.html') page(f); } return f; }      // local edits show up on refresh
 const server = http.createServer((q, r) => {
   let p; try { p = decodeURIComponent(new URL(q.url, 'http://x').pathname); } catch { r.writeHead(400).end(); return; }
-  if (p === '/healthz') { r.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' }).end(JSON.stringify({ ok: true, rooms: rooms.size })); return; }
-  if (q.method !== 'GET' && q.method !== 'HEAD') { r.writeHead(405).end(); return; } if (p === '/') p = '/index.html';
-  const f = DEV ? fresh(p) : files.get(p); if (!f) { r.writeHead(404, { 'content-type': 'text/plain' }).end('Not found'); return; }
-  const h = { 'content-type': f.type, etag: f.tag, 'cache-control': p.endsWith('.png') ? 'public, max-age=3600' : 'no-cache', 'x-content-type-options': 'nosniff', 'referrer-policy': 'no-referrer', vary: 'accept-encoding', 'content-security-policy': "default-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self' ws: wss:; frame-ancestors 'none'; base-uri 'none'; form-action 'none'" };
+  if (p === '/healthz') { r.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' }).end(JSON.stringify({ ok: true, rooms: rooms.size, b: BUILD })); return; }
+  if (q.method !== 'GET' && q.method !== 'HEAD') { r.writeHead(405).end(); return; } if (p === '/') p = '/index.html'; if (p === '/boot') p = '/boot.js';
+  const v = /^\/b\/([0-9a-f]+)(?:~\d+)?(\/.+)$/.exec(p); if (v) { p = v[2]; if (!DEV && v[1] !== BUILD) { r.writeHead(503, { 'content-type': 'text/plain', 'cache-control': 'no-store' }).end('Updating'); return; } }
+  const f = DEV ? fresh(p) : files.get(p); if (!f) { r.writeHead(404, { 'content-type': 'text/plain', 'cache-control': 'no-store' }).end('Not found'); return; }
+  const h = { 'content-type': f.type, etag: f.tag, 'cache-control': DEV || p === '/index.html' || p === '/boot.js' ? 'no-store' : v ? 'public, max-age=31536000, immutable' : p.endsWith('.png') ? 'public, max-age=3600' : 'no-cache', 'x-content-type-options': 'nosniff', 'referrer-policy': 'no-referrer', vary: 'accept-encoding', 'content-security-policy': "default-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self' ws: wss:; frame-ancestors 'none'; base-uri 'none'; form-action 'none'" };
   if (q.headers['if-none-match'] === f.tag) { r.writeHead(304, h).end(); return; } const gz = f.z && /\bgzip\b/.test(q.headers['accept-encoding'] || ''); if (gz) h['content-encoding'] = 'gzip'; const b = gz ? f.z : f.b; h['content-length'] = b.length; r.writeHead(200, h).end(q.method === 'HEAD' ? undefined : b);
 });
 
