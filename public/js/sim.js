@@ -25,7 +25,7 @@ function ev(s, k, o, a) { s.ev.push({ t: s.t, k, e: o ? o.id | 0 : 0, x: o ? o.x
 
 export function newGame(seed = 1, humans = [1, 0, 0]) {
   const s = { t: 0, seed: seed >>> 0 || 1, nid: 10, cam: 0, pl: [], en: [], it: [], sh: [], hp: [], ev: [], zi: 0, lk: null, ni: 0, fb: 0, fly: null, sc: -1, mem: 0, mode: 'play', wt: 0, pr: null };
-  for (let c = 0; c < 3; c++) s.pl.push({ id: c + 1, c, h: humans[c] ? 1 : 0, x: 60 - c * 22, y: 176 + (c - 1) * 18, z: 0, vx: 0, vz: 0, f: 1, hp: 100, mp: 30, st: 'idle', s: 0, cb: 0, ct: 0, inv: 90, b: 0, idle: 0, ko: 0, sc: 0, sk: 0, gn: 0, md: 0, ss: 0, kb: 0, hl: [], hs: 0, tx: 0 });
+  for (let c = 0; c < 3; c++) s.pl.push({ id: c + 1, c, h: humans[c] ? 1 : 0, x: 60 - c * 22, y: 176 + (c - 1) * 18, z: 0, vx: 0, vz: 0, f: 1, hp: 100, mp: 30, st: 'idle', s: 0, cb: 0, ct: 0, inv: 0, b: 0, idle: 0, ko: 0, sc: 0, sk: 0, gn: 0, md: 0, ss: 0, kb: 0, hl: [], hs: 0, tx: 0 });
   return s;
 }
 const live = p => p.st !== 'ko';

@@ -69,10 +69,10 @@ function pose(p) {
 }
 function player(p, cx) {
   const o = V.off.get(p.id) || { x: 0, y: 0, z: 0 }, x = p.x + o.x - cx, gy = p.y + o.y, y = gy - Math.max(0, p.z + o.z); shadow(x, gy, p.c === 2 ? 21 : 11);
-  if (p.ss && p.st !== 'ko') aura(x, y, p.c === 2); if (p.inv && p.st !== 'sp' && !p.md && V.t % 6 < 2 && p.st !== 'win') return;
+  if (p.ss && p.st !== 'ko') aura(x, y, p.c === 2); const al = p.inv && p.st !== 'sp' && !p.md && V.t % 8 < 4 && p.st !== 'win' ? .45 : 1;      // just got hit: flicker, never vanish
   const n = CH[p.c] + (p.ss ? 'S' : '') + '.' + pose(p); if (p.st === 'sp' && p.c === 2 && p.s > 22) for (let i = 3; i > 0; i--) spr(n, x - p.f * i * 11, y, p.f, i % 2 ? 'g' : 'b', .28);
   if (p.gn) { spr(n, x - 1, y, p.f, 'g', .5 + .3 * Math.sin(V.t * .3)); spr(n, x + 1, y, p.f, 'g', .5); }
-  spr(n, x, y, p.f); if (p.md) spr(n, x, y, p.f, ['g', 'w', 'b'][V.t / 4 % 3 | 0], .5); if (p.hs && p.st !== 'sp' && (p.st === 'hurt' || p.st === 'fall')) spr(n, x, y, p.f, 'w', .8);
+  spr(n, x, y, p.f, '', al); if (p.md) spr(n, x, y, p.f, ['g', 'w', 'b'][V.t / 4 % 3 | 0], .5); if (p.hs && p.st !== 'sp' && (p.st === 'hurt' || p.st === 'fall')) spr(n, x, y, p.f, 'w', .8);
   if (p.sk && p.z <= 0 && !['fall', 'down', 'ko', 'win'].includes(p.st)) { const L = p.c === 2 ? [-16, -10, 9, 15] : [-7, -2, 4, 9]; for (const d of L) { ctx.fillStyle = '#0a0812'; ctx.fillRect(Math.round(x + d * p.f) - 2, gy - 1, 4, 4); ctx.fillStyle = V.t % 6 < 3 ? '#ff6fae' : '#ffd3e6'; ctx.fillRect(Math.round(x + d * p.f) - 1, gy, 2, 2); } }
   if (p.st === 'ko') for (let i = 0; i < 3; i++) { const a = V.t * .1 + i * 2.1; text('*', x + Math.cos(a) * 12, y - 20 + Math.sin(a) * 4, '#ffe27a', { o: '#1a1330' }); }
   if (p.c === V.me && V.showMe) { const b = y - (p.c === 2 ? 58 : 64) - (p.ss ? 6 : 0) + (V.t % 40 < 20 ? 0 : 1); ctx.fillStyle = '#06060e'; ctx.fillRect(Math.round(x) - 5, b, 11, 4); ctx.fillRect(Math.round(x) - 3, b + 3, 7, 3); ctx.fillStyle = '#ffe27a'; ctx.fillRect(Math.round(x) - 4, b + 1, 9, 2); ctx.fillRect(Math.round(x) - 2, b + 3, 5, 1); ctx.fillRect(Math.round(x), b + 4, 1, 1); }
