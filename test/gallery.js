@@ -15,3 +15,12 @@ export function moves() {
   s = mk('cedar', 60); s.fb = 1; run(s, 80); shot(s); s = mk('boss', 190); run(s, 60); const b = s.en.find(e => e.k === 'boss'); Object.assign(b, { hp: 1, st: 'walk', z: 0, x: s.pl[0].x + 30, y: s.pl[0].y }); run(s, 60, (q, i) => [i % 16 < 3 ? 16 : 0, 16, 0]); shot(s); run(s, 180); shot(s); return show();
 }
 export function people() { window.__G.scr = 'load'; n = 0; g.clearRect(0, 0, 1024, 896); for (const [k, o] of [['jan', 0], ['disney', 180], ['c2e2', 60], ['istanbul', 100], ['croatia', 100], ['kotor', 60], ['sixflags', 100], ['starved', 100], ['wedding', 160], ['bean', 160], ['museum', 60], ['airshow', 100], ['michelin', 80], ['cedar', 100], ['friends', 230], ['dec', 430]]) { const s = mk(k, o); run(s, 140); W.V.month = null; W.V.tip = null; shot(s); } return show(); }
+// four big pictures at a time: zoom([['dec', 100], ['disney', 170, 'fight'], ['niagara', 60, 'ss']])
+export function zoom(list) {
+  window.__G.scr = 'load'; n = 0; g.imageSmoothingEnabled = false; g.clearRect(0, 0, 1024, 896);
+  list.forEach(([k, o, how], i) => {
+    const s = mk(k, o); s.sc = -1; run(s, how === 'month' ? 60 : how === 'fight' ? 200 : 140); if (how !== 'month') W.V.month = null; W.V.tip = null;
+    if (how === 'ss') { sim.setSS(s, s.pl[0], true); run(s, 200); }
+    W.draw(s, {}); g.drawImage(cv, 0, 0, 256, 224, (i % 2) * 512, (i >> 1) * 448, 512, 448);
+  }); return show();
+}

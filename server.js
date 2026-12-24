@@ -23,15 +23,15 @@ server.on('upgrade', (q, s, head) => { let ok = q.url === '/ws' && wss.clients.s
 const send = (ws, m) => { if (ws && ws.readyState === 1) ws.send(typeof m === 'string' ? m : JSON.stringify(m)); };
 const code = () => { for (; ;) { let c = ''; for (let i = 0; i < 4; i++) c += CONS[crypto.randomInt(20)]; if (!rooms.has(c)) return c; } };
 const here = r => r.pl.filter(Boolean), online = r => here(r).filter(p => p.ws);
-function tell(r) { const on = online(r); if (!on.includes(r.host)) r.host = on[0] || null; for (const p of on) send(p.ws, { t: 'room', code: r.code, you: p.c, token: p.token, st: r.st, host: r.host === p, pl: r.pl.map(q => q ? q.n : 0) }); }
-function seat(r, p) { p.q = []; p.last = 0; p.seq = 0; p.heard = Date.now(); if (r.sim) { const h = r.sim.pl[p.c]; h.h = p.ws ? 1 : 0; h.idle = 0; if (p.ws && p.ss && !h.ss) setSS(r.sim, h, true); } }
+function tell(r) { const on = online(r); if (!on.includes(r.host)) r.host = on[0] || null; for (const p of on) send(p.ws, { t: 'room', code: r.code, you: p.c, token: p.token, st: r.st, host: r.host === p, ez: r.ez, pl: r.pl.map(q => q ? q.n : 0) }); }
+function seat(r, p) { p.q = []; p.last = 0; p.seq = 0; p.heard = Date.now(); if (r.sim) { const h = r.sim.pl[p.c]; h.h = p.ws ? 1 : 0; h.idle = 0; if (p.ws && p.ss) { p.ss = false; if (!h.ss) setSS(r.sim, h, true); } } }
 function join(ws, r, token) {
   let p = token && here(r).find(q => q.token === token); if (p) { if (p.ws && p.ws !== ws) { const old = p.ws; p.ws = null; old.room = null; old.close(); } }
   else { let c = r.pl.findIndex(q => !q); if (c < 0) c = r.pl.findIndex(q => !q.ws); if (c < 0) return send(ws, { t: 'err', m: 'That room is full.', x: 1 }); p = { c, token: crypto.randomBytes(12).toString('base64url'), n: [1, 2, 3].find(n => !here(r).some(q => q.n === n && q.c !== c)), ss: false }; r.pl[c] = p; }
   p.ws = ws; p.gone = 0; ws.room = r; ws.me = p; r.empty = 0; seat(r, p); tell(r); if (r.sim) shot(r);
 }
 function drop(ws, forGood) { const r = ws.room, p = ws.me; ws.room = ws.me = null; if (!r || !p || p.ws !== ws) return; p.ws = null; p.gone = Date.now(); if (forGood) r.pl[p.c] = null; if (r.sim) r.sim.pl[p.c].h = 0; if (!online(r).length) r.empty = Date.now(); tell(r); }
-function begin(r) { r.st = 'play'; r.sim = newGame(crypto.randomInt(1, 1e9), r.pl.map(p => +!!p?.ws)); for (const p of here(r)) seat(r, p); r.acc = 0; tell(r); shot(r); }
+function begin(r) { r.st = 'play'; r.sim = newGame(crypto.randomInt(1, 1e9), r.pl.map(p => +!!p?.ws), r.ez); for (const p of here(r)) seat(r, p); r.acc = 0; tell(r); shot(r); }
 function shot(r) { const g = pack(r.sim); for (const p of online(r)) if (p.ws.bufferedAmount < 60000) p.ws.send(`{"t":"s","a":${p.seq},"g":${g}}`); }
 function tickRoom(r) {
   const inp = [0, 0, 0], now = Date.now(); for (const p of here(r)) { if (!p.ws) continue; if (p.q.length > 9) { const a = p.q.shift(); if (p.q[0]) p.q[0][1] |= a[1] & ~p.last & 112; } const n = p.q.shift(); if (n) { p.seq = n[0]; p.last = n[1]; } else if (now - p.heard > 500) p.last = 0; inp[p.c] = p.last; }
@@ -39,11 +39,12 @@ function tickRoom(r) {
 }
 const on = {
   list(ws) { send(ws, { t: 'list', r: [...rooms.values()].filter(r => online(r).length && online(r).length < 3 && (r.st === 'lobby' || r.sim.mode === 'play')).slice(-5).reverse().map(r => ({ c: r.code, n: online(r).length, p: +(r.st === 'play') })) }); },
-  create(ws) { if (ws.room) drop(ws, true); if (rooms.size >= MAXROOMS) return send(ws, { t: 'err', m: 'The North Pole is full. Try again soon!' }); const r = { code: code(), pl: [null, null, null], host: null, st: 'lobby', sim: null, acc: 0, empty: 0 }; rooms.set(r.code, r); join(ws, r); },
+  create(ws, m) { if (ws.room) drop(ws, true); if (rooms.size >= MAXROOMS) return send(ws, { t: 'err', m: 'The North Pole is full. Try again soon!' }); const r = { code: code(), pl: [null, null, null], host: null, st: 'lobby', ez: m.easy === true, sim: null, acc: 0, empty: 0 }; rooms.set(r.code, r); join(ws, r); },
   join(ws, m) { if (ws.room) drop(ws, true); const r = rooms.get(String(m.code || '').toUpperCase().slice(0, 4)); if (!r) return send(ws, { t: 'err', m: "Can't find that room. It may have closed.", x: 1 }); join(ws, r, typeof m.token === 'string' ? m.token : null); },
   pick(ws, m, r, p) { const c = m.c | 0; if (r.st !== 'lobby' || c < 0 || c > 2 || r.pl[c]?.ws) return; r.pl[p.c] = null; p.c = c; r.pl[c] = p; tell(r); },
   start(ws, m, r, p) { if (r.st === 'lobby' && r.host === p) begin(r); }, again(ws, m, r, p) { if (r.host === p && r.sim?.mode === 'won') { r.st = 'lobby'; r.sim = null; for (let c = 0; c < 3; c++) if (r.pl[c] && !r.pl[c].ws) r.pl[c] = null; tell(r); } },
-  ss(ws, m, r, p) { p.ss = !!m.on; }, leave(ws) { drop(ws, true); },
+  easy(ws, m, r, p) { if (r.st === 'lobby' && r.host === p) { r.ez = m.on === true; tell(r); } },
+  ss(ws, m, r, p) { p.ss = !!m.on; if (p.ss && r.sim?.mode === 'play') { p.ss = false; if (!r.sim.pl[p.c].ss) setSS(r.sim, r.sim.pl[p.c], true); } }, leave(ws) { drop(ws, true); },
   i(ws, m, r, p) { if (!r.sim || !Array.isArray(m.b) || m.b.length > 12) return; p.heard = Date.now(); let s = m.s | 0; for (const b of m.b) { if (s > (p.top || 0) || s === 1) { p.top = s; if (p.q.length < 60) p.q.push([s, b & 127]); } s++; } },
 };
 wss.on('connection', ws => {

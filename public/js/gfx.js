@@ -8,8 +8,8 @@ export async function load(cv, onProgress) {
   ctx = cv.getContext('2d', { alpha: false }); ctx.imageSmoothingEnabled = false;
   M = await (await fetch('assets/meta.json')).json(); S = M.sprites;
   const names = Object.keys(M.scenes); let n = 0; const total = names.length * 3 + 1, tick = v => { onProgress(++n / total); return v; };
-  await Promise.all([img('assets/sprites.png').then(i => { atlas = tick(i); white = tint(i, '#fff'); gold = tint(i, '#ffd54a'); blue = tint(i, '#7fd0ff'); }),
-    ...names.flatMap(k => ['f', 'm', 'g'].map(l => img(`assets/${k}_${l}.png`).then(i => { layers[k + l] = tick(i); })))]);
+  await Promise.all([img('assets/sprites.png?v=' + M.v).then(i => { atlas = tick(i); white = tint(i, '#fff'); gold = tint(i, '#ffd54a'); blue = tint(i, '#7fd0ff'); }),
+    ...names.flatMap(k => ['f', 'm', 'g'].map(l => img(`assets/${k}_${l}.png?v=${M.v}`).then(i => { layers[k + l] = tick(i); })))]);
 }
 export function spr(name, x, y, f = 1, fx = '', a = 1, g = ctx) {
   const m = S[name]; if (!m) return; x = Math.round(x); y = Math.round(y);

@@ -18,13 +18,19 @@ export const FOE = {
   barrel: { b: 'charge', hp: 40, sp: .8, d: 8 }, popcorn: { b: 'throw', hp: 28, sp: .6, d: 4, r: 28, shot: 'kernel' }, turkey: { b: 'charge', hp: 30, sp: 1, d: 6 }, ginger: { b: 'melee', hp: 30, sp: .9, d: 5, r: 26 },
   nutc: { b: 'melee', hp: 46, sp: .62, d: 7, r: 44 }, boss: { b: 'boss', hp: 1500, sp: .55, d: 11, r: 52, big: 1 },
 };
+// the two difficulty settings: s.ez picks NORMAL (0) or EASY (1)
+const DIF = [
+  { hp: 1.3, boss: 1.15, dmg: 1.3, wind: .84, cd: .72, bcd: 1.25, gang: 3, ai: .42, drop: .13, rest: 14 },
+  { hp: 1.12, boss: 1, dmg: 1, wind: 1, cd: 1, bcd: 1, gang: 6, ai: .5, drop: .16, rest: 20 },
+];
+export const SST = 600;          // Super Saiyan lasts 10 seconds
 export const rnd = s => { s.seed = (Math.imul(s.seed, 1664525) + 1013904223) >>> 0; return s.seed / 4294967296; };
 const hash = (a, b) => { let h = Math.imul(a ^ 0x9e37, 0x85ebca6b) ^ Math.imul(b + 77, 0xc2b2ae35); h ^= h >>> 13; h = Math.imul(h, 0x27d4eb2f); return ((h ^ h >>> 15) >>> 0) / 4294967296; };
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v, sgn = v => v < 0 ? -1 : 1;
 function ev(s, k, o, a) { s.ev.push({ t: s.t, k, e: o ? o.id | 0 : 0, x: o ? o.x : 0, y: o ? o.y : 0, z: o ? o.z | 0 : 0, a }); }
 
-export function newGame(seed = 1, humans = [1, 0, 0]) {
-  const s = { t: 0, seed: seed >>> 0 || 1, nid: 10, cam: 0, pl: [], en: [], it: [], sh: [], hp: [], ev: [], zi: 0, lk: null, ni: 0, fb: 0, fly: null, sc: -1, mem: 0, mode: 'play', wt: 0, pr: null };
+export function newGame(seed = 1, humans = [1, 0, 0], easy = false) {
+  const s = { t: 0, ez: easy ? 1 : 0, seed: seed >>> 0 || 1, nid: 10, cam: 0, pl: [], en: [], it: [], sh: [], hp: [], ev: [], zi: 0, lk: null, ni: 0, fb: 0, fly: null, sc: -1, mem: 0, mode: 'play', wt: 0, pr: null };
   for (let c = 0; c < 3; c++) s.pl.push({ id: c + 1, c, h: humans[c] ? 1 : 0, x: 60 - c * 22, y: 176 + (c - 1) * 18, z: 0, vx: 0, vz: 0, f: 1, hp: 100, mp: 30, st: 'idle', s: 0, cb: 0, ct: 0, inv: 0, b: 0, idle: 0, ko: 0, sc: 0, sk: 0, gn: 0, md: 0, ss: 0, kb: 0, hl: [], hs: 0, tx: 0 });
   return s;
 }
@@ -36,15 +42,16 @@ const KON = [4, 4, 8, 8, 1, 2, 1, 2, 32, 16];
 function konami(s, p, edge) {
   for (const k of [4, 8, 1, 2, 32, 16]) if (edge & k) {
     if (KON[p.kb] === k) p.kb++; else p.kb = k === 4 ? (p.kb === 2 ? 2 : 1) : 0;
-    if (p.kb === 10) { p.kb = 0; setSS(s, p, !p.ss); }
+    if (p.kb === 10) { p.kb = 0; if (!p.ss) setSS(s, p, true); }
   }
 }
-export function setSS(s, p, on) { p.ss = on ? 1 : 0; if (on) { p.hp = 100; p.mp = 100; p.inv = 90; } ev(s, on ? 'ss' : 'ssoff', p); }
+export function setSS(s, p, on) { p.ss = on ? SST : 0; if (on) { p.hp = 100; p.mp = 100; p.inv = 90; } ev(s, on ? 'ss' : 'ssoff', p); }
 function setSt(p, st) { p.st = st; p.s = 0; p.hl = []; }
 function stepPlayer(s, p, inp) {
   if (p.h) { p.idle = inp ? 0 : p.idle + 1; }
   const b = ctrl(p) ? inp : aiPad(s, p), edge = b & ~p.b; p.b = b;
   if (ctrl(p) && p.h) konami(s, p, edge);
+  if (p.ss && s.mode === 'play' && !--p.ss) ev(s, 'ssoff', p);
   if (p.hs > 0) { p.hs--; return; }
   p.s++; if (p.inv) p.inv--; if (p.sk) p.sk--; if (p.gn) p.gn--; if (p.md) p.md--; if (p.ct) p.ct--;
   if (p.ss && s.t % 9 === 0) p.mp = Math.min(100, p.mp + 1); else if (s.t % 40 === 0) p.mp = Math.min(100, p.mp + 1);
@@ -123,7 +130,7 @@ function sweep(s, p, r, dmg, kb, cd, zr) {
 // ---------------- foes ----------------
 const bossOpen = e => !['fly', 'land', 'dead', 'intro'].includes(e.st);
 function spawn(s, k, side) {
-  const F = FOE[k], n = s.pl.filter(p => p.h).length, hp = Math.round(F.hp * (1 + .22 * Math.max(0, n - 1)) * (k === 'boss' ? 1 : 1.12));
+  const F = FOE[k], n = s.pl.filter(p => p.h).length, hp = Math.round(F.hp * (1 + .22 * Math.max(0, n - 1)) * (k === 'boss' ? DIF[s.ez].boss : DIF[s.ez].hp));
   const e = { id: s.nid++, k, x: side > 0 ? s.cam + VW + 18 + rnd(s) * 26 : s.cam - 18 - rnd(s) * 26, y: Y0 + 4 + rnd(s) * (Y1 - Y0 - 8), z: F.b === 'fly' ? 30 : 0, vx: 0, vz: 0, f: -side, hp, mh: hp, st: 'walk', s: 0, cd: 40 + rnd(s) * 60 | 0, tg: Math.floor(rnd(s) * 3), hl: [], ar: 0, hs: 0, tm: 0 };
   if (k === 'boss') { e.x = s.cam + 196; e.y = 182; e.z = 190; e.st = 'intro'; e.f = -1; e.ph = 0; e.cd = 100; }
   s.en.push(e); return e;
@@ -131,13 +138,13 @@ function spawn(s, k, side) {
 function hurt(s, e, p, dmg, kb, knock, quiet) {
   if (e.st === 'dead' || (e.k === 'boss' && !bossOpen(e))) return;
   if (e.st === 'sleep' || e.st === 'lock') dmg *= 1.5;
-  if (p && p.c !== undefined && !ctrl(p)) dmg *= .5;                     // buddies help, the player is the hero
+  if (p && p.c !== undefined && !ctrl(p)) dmg *= DIF[s.ez].ai;                     // buddies help, the player is the hero
   e.hp -= dmg; if (p && p.c !== undefined) { p.sc += Math.round(dmg) * 10; if (p.st !== 'sp') p.mp = Math.min(100, p.mp + 4); }
   if (!quiet) { ev(s, 'hit', e, knock ? 1 : 0); e.hs = 4; }
   if (e.hp <= 0) {
     if (e.k === 'boss') { if (p && p.ko !== undefined) { p.ko++; p.sc += 5000; } e.hp = 0; e.st = 'dead'; e.s = 0; s.mode = 'won'; s.wt = 0; ev(s, 'bossdead', e); for (const o of s.en) if (o !== e) { o.hp = 0; o.st = 'dead'; o.s = 0; } return; }
     e.st = 'dead'; e.s = 0; e.vx = kb || 1; e.vz = 2.4; ev(s, 'die', e); if (p && p.ko !== undefined) { p.ko++; p.sc += 100; }
-    if (rnd(s) < .16) drop(s, ['cocoa', 'greenie', 'cocoa', 'pizza', 'coffee'][Math.floor(rnd(s) * 5)], e.x, e.y); return;
+    if (rnd(s) < DIF[s.ez].drop) drop(s, ['cocoa', 'greenie', 'cocoa', 'pizza', 'drpepper'][Math.floor(rnd(s) * 5)], e.x, e.y); return;
   }
   if (e.st === 'sleep' || e.st === 'lock') return;
   if (e.k === 'boss') return;
@@ -147,7 +154,7 @@ function hurt(s, e, p, dmg, kb, knock, quiet) {
 }
 export function hitPlayer(s, p, e, dmg, knock) {
   if (p.inv || p.md || p.st === 'ko' || p.st === 'fall' || p.st === 'down' || p.st === 'sp' || s.mode !== 'play') return false;
-  const ai = !ctrl(p); p.hp -= dmg * (p.ss ? .5 : 1) * (ai ? .6 : 1); p.hs = 4; const d = sgn(p.x - e.x); ev(s, 'ouch', p, knock ? 1 : 0); p.vx = d * (knock ? 1.8 : 1.4); p.f = -d;
+  const ai = !ctrl(p); p.hp -= dmg * DIF[s.ez].dmg * (p.ss ? .5 : 1) * (ai ? .6 : 1); p.hs = 4; const d = sgn(p.x - e.x); ev(s, 'ouch', p, knock ? 1 : 0); p.vx = d * (knock ? 1.8 : 1.4); p.f = -d;
   if (p.hp <= 0 || knock || p.z > 0) { if (p.hp < 0) p.hp = 0; setSt(p, 'fall'); p.vz = 2.5; p.z = Math.max(p.z, .1); } else setSt(p, 'hurt');
   p.inv = 24; return true;
 }
@@ -159,7 +166,7 @@ function stepFoe(s, e) {
   const tg = live(s.pl[e.tg]) ? s.pl[e.tg] : nearest(s.pl.filter(live), e.x, e.y) || s.pl[0], dx = tg.x - e.x, dy = tg.y - e.y, slow = s.t % 240 < 1;
   if (slow && rnd(s) < .4) e.tg = Math.floor(rnd(s) * 3);
   if (e.cd > 0) e.cd--;
-  const busy = s.en.filter(o => o.st === 'wind' || o.st === 'atk').length, ok = busy < (s.zi > 6 ? 3 : 2) && e.cd <= 0 && s.mode === 'play' && e.x > s.cam + 4 && e.x < s.cam + VW - 4;
+  const busy = s.en.filter(o => o.st === 'wind' || o.st === 'atk').length, ok = busy < (s.zi > DIF[s.ez].gang ? 3 : 2) && e.cd <= 0 && s.mode === 'play' && e.x > s.cam + 4 && e.x < s.cam + VW - 4;
   switch (e.st) {
     case 'walk': {
       e.f = sgn(dx); const want = F.b === 'melee' ? F.r - 8 : F.b === 'throw' ? 96 : F.b === 'charge' ? 84 : 56;
@@ -172,12 +179,12 @@ function stepFoe(s, e) {
         if (adx < F.r + 2 && (F.b === 'melee' || F.b === 'throw') || F.b === 'throw' && adx > 40 && adx < 150 || F.b === 'charge' && adx < 130 || F.b === 'fly' && adx < 80) { e.st = 'wind'; e.s = 0; e.f = sgn(dx); e.rg = F.b === 'throw' && adx > F.r + 2 ? 1 : 0; ev(s, 'wind', e); }
       } break;
     }
-    case 'wind': if (e.s > (F.big ? 38 : 28)) { e.st = 'atk'; e.s = 0; e.hl = []; ev(s, 'foeatk', e); if (F.b === 'fly') { e.vx = clamp(dx / 26, -3, 3); e.vy = clamp(dy / 26, -1, 1); } if (e.rg) s.sh.push({ id: s.nid++, k: F.shot, o: 0, x: e.x + e.f * 14, y: e.y, z: 22, vx: e.f * 2.1, vz: 1.1, g: .035, d: F.d, l: 120, hl: [] }); } break;
+    case 'wind': if (e.s > (F.big ? 38 : 28) * DIF[s.ez].wind) { e.st = 'atk'; e.s = 0; e.hl = []; ev(s, 'foeatk', e); if (F.b === 'fly') { e.vx = clamp(dx / 26, -3, 3); e.vy = clamp(dy / 26, -1, 1); } if (e.rg) s.sh.push({ id: s.nid++, k: F.shot, o: 0, x: e.x + e.f * 14, y: e.y, z: 22, vx: e.f * 2.1, vz: 1.1, g: .035, d: F.d, l: 120, hl: [] }); } break;
     case 'atk': {
       let dur = 14, hit = !e.rg && e.s < 9;
       if (F.b === 'charge') { dur = 48; e.x += e.f * 3.1; hit = true; } else if (F.b === 'fly') { dur = 52; e.x += e.vx; e.y = clamp(e.y + e.vy, Y0, Y1); e.z = 30 - Math.sin(Math.min(1, e.s / 52) * Math.PI) * 24; hit = e.s > 10; } else if (F.big) e.x += e.f * .6;
       if (hit) for (const p of s.pl) { const r = F.b === 'melee' || F.b === 'throw' ? F.r + 4 : 17, d = (p.x - e.x) * e.f; if (!e.hl.includes(p.id) && inLane(p, e, 11) && d > -10 && d < r && Math.abs(p.z - (F.b === 'fly' ? e.z - 8 : 0)) < 24) { e.hl.push(p.id); if (hitPlayer(s, p, e, F.d, F.big || F.b === 'charge')) e.hs = 4; } }
-      if (e.s > dur) { e.st = 'rec'; e.s = 0; e.cd = 50 + rnd(s) * 70 | 0; } break;
+      if (e.s > dur) { e.st = 'rec'; e.s = 0; e.cd = (50 + rnd(s) * 70) * DIF[s.ez].cd | 0; } break;
     }
     case 'rec': if (F.b === 'fly') e.z += (30 - e.z) * .1; if (e.s > 26) { e.st = 'walk'; e.s = 0; } break;
     case 'hurt': e.x += e.vx; e.vx *= .82; if (F.b === 'fly') e.z += (30 - e.z) * .05; if (e.s > 20) { e.st = 'walk'; e.s = 0; e.ar = 0; } break;
@@ -197,7 +204,7 @@ function stepBoss(s, e) {
     case 'intro': if (e.z > 0) { e.z = Math.max(0, e.z - 4); if (!e.z) { ev(s, 'slam', e); ev(s, 'bosstalk', e, 0); } } else if (e.s > 170) go('walk'); break;
     case 'walk': {
       e.f = sgn(dx); if (Math.abs(dx) > 44) e.x += e.f * FOE.boss.sp * (rage ? 1.5 : 1); if (Math.abs(dy) > 3) e.y += clamp(dy, -1, 1) * .5;
-      if (--e.cd <= 0) { const r = rnd(s), near = Math.abs(dx) < 62 && Math.abs(dy) < 14; e.tg = Math.floor(rnd(s) * 3); if (near && r < .7) go('slamup'); else if (r < .36) go('throwup'); else if (r < .72) { go('aim'); e.ly = tg.y; } else go('cast'); ev(s, 'wind', e); } break;
+      if ((e.cd -= DIF[s.ez].bcd) <= 0) { const r = rnd(s), near = Math.abs(dx) < 62 && Math.abs(dy) < 14; e.tg = Math.floor(rnd(s) * 3); if (near && r < .7) go('slamup'); else if (r < .36) go('throwup'); else if (r < .72) { go('aim'); e.ly = tg.y; } else go('cast'); ev(s, 'wind', e); } break;
     }
     case 'slamup': if (e.s > (rage ? 30 : 42)) { go('slam'); ev(s, 'slam', e); for (const d of [-1, 1]) s.sh.push({ id: s.nid++, k: 'wave', o: 0, x: e.x + e.f * 30, y: e.y, z: 0, vx: d * 2.3, vz: 0, g: 0, d: 8, l: 60, hl: [] }); } break;
     case 'slam': if (e.s < 7) for (const p of s.pl) if (!e.hl.includes(p.id) && Math.abs(p.x - e.x - e.f * 26) < 34 && inLane(p, e, 17) && p.z < 22) { e.hl.push(p.id); hitPlayer(s, p, e, 13, true); } if (e.s > 34) { go('walk'); e.cd = rage ? 60 : 95; } break;
@@ -220,7 +227,7 @@ function drop(s, k, x, y) { s.it.push({ id: s.nid++, k, x: clamp(x, s.cam + 16, 
 function take(s, p, k) {
   const heal = n => { p.hp = Math.min(100, p.hp + n); ev(s, 'heal', p); };
   if (k === 'pizza') heal(60); else if (k === 'cocoa') heal(35); else if (k === 'greenie') { if (p.c === 2) { heal(100); p.mp = 100; } else heal(25); }
-  else if (k === 'coffee') p.mp = 100; else if (k === 'skates') p.sk = 780; else if (k === 'medal') p.md = 600; else if (k === 'gaunt') p.gn = 840;
+  else if (k === 'drpepper') p.mp = 100; else if (k === 'skates') p.sk = 780; else if (k === 'medal') p.md = 600; else if (k === 'gaunt') p.gn = 840;
   else if (k === 'printer') s.pr = { id: s.nid++, x: p.x + p.f * 18, y: clamp(p.y - 6, Y0, Y1), t: 900, o: p.id };
   else if (k === 'lock') { for (const e of foesOn(s)) if (e.k !== 'boss') { e.st = 'lock'; e.s = 0; e.tm = 420; e.z = 0; } else if (bossOpen(e)) { e.st = 'sleep'; e.s = 0; e.tm = 120; } }
   else if (k === 'bomb') { for (const e of foesOn(s)) hurt(s, e, p, 45, sgn(e.x - p.x) * 3, true); }
@@ -241,7 +248,7 @@ function stepHelp(s, h, i) {
   if (h.out) { h.x -= 1.4; h.f = -1; return; }
   if (Math.abs(tx - h.x) > 5) { h.x += clamp(tx - h.x, -1.5, 1.5); h.f = sgn(tx - h.x); } else { h.st = s.lk ? 'cheer' : 'idle'; const e = nearest(foesOn(s), h.x, h.y); h.f = e ? sgn(e.x - h.x) : 1; }
   if (h.tm > 0) { h.tm--; h.st = 'throw'; }
-  if (--h.cd <= 0 && s.lk) { if (h.n++ % 4 === 3) { const p = s.pl.reduce((a, b) => b.hp < a.hp ? b : a); if (p.hp < 75) { drop(s, i ? 'pizza' : 'cocoa', (h.x + p.x) / 2, p.y); ev(s, 'gift', h); } } else throwAt(s, h, h.k === 'steverun' || h.k === 'stevee' ? 'shoe' : h.k === 'pirate' ? 'plate' : 'icecream', 9); h.tm = 26; h.cd = 170; }
+  if (--h.cd <= 0 && s.lk) { if (h.n++ % 4 === 3) { const p = s.pl.reduce((a, b) => b.hp < a.hp ? b : a); if (p.hp < 75) { drop(s, i ? 'pizza' : 'cocoa', (h.x + p.x) / 2, p.y); ev(s, 'gift', h); } } else throwAt(s, h, h.k === 'steverun' || h.k === 'stevee' ? 'shoe' : h.k === 'pirate' ? 'plate' : h.k === 'piper' ? 'icecream' : 'snow', 9); h.tm = 26; h.cd = 170; }
 }
 
 // ---------------- AI buddies: they press the same buttons a player would ----------------
@@ -271,14 +278,14 @@ export function step(s, inputs) {
   for (const e of s.en) stepFoe(s, e);
   s.en = s.en.filter(e => e.k === 'boss' || e.st !== 'dead' || e.s < 44);
   for (const q of s.sh) stepShot(s, q); s.sh = s.sh.filter(q => q.l > 0 && q.x > s.cam - 40 && q.x < s.cam + VW + 40);
-  for (const i of s.it) { if (i.z > 0) { i.vz -= .15; i.z += i.vz; if (i.z < 0) { i.z = 0; i.vz = 0; } } if (i.l < 9000) i.l--; for (const p of s.pl) if (i.l > 0 && i.z < 20 && live(p) && Math.abs(p.x - i.x) < 14 && Math.abs(p.y - i.y) < 12 && (ctrl(p) || i.l < 9000 && p.hp < 60 && i.k !== 'coffee' || !s.pl.some(ctrl))) { i.l = 0; take(s, p, i.k); } }
+  for (const i of s.it) { if (i.z > 0) { i.vz -= .15; i.z += i.vz; if (i.z < 0) { i.z = 0; i.vz = 0; } } if (i.l < 9000) i.l--; for (const p of s.pl) if (i.l > 0 && i.z < 20 && live(p) && Math.abs(p.x - i.x) < 14 && Math.abs(p.y - i.y) < 12 && (ctrl(p) || i.l < 9000 && p.hp < 60 && i.k !== 'drpepper' || !s.pl.some(ctrl))) { i.l = 0; take(s, p, i.k); } }
   s.it = s.it.filter(i => i.l > 0 && i.x > s.cam - 30);
   if (s.pr) { s.pr.t--; if (s.pr.t % 42 === 0 && throwAt(s, s.pr, 'benchy', 13)) ev(s, 'print', s.pr); if (s.pr.t <= 0) { ev(s, 'pop', { ...s.pr, z: 10 }); s.pr = null; } }
   // scenery, helpers, monthly memories
   const sc = sceneAt(s.cam + 110);
   if (sc.i !== s.sc) {
     const old = s.sc < 0 ? -1 : SCENES[s.sc].m; s.sc = sc.i; ev(s, 'scene', null, sc.i);
-    if (sc.m !== old) { if (old >= 0) { s.mem = sc.m; ev(s, 'memory', null, sc.m - 1); for (const p of s.pl) p.hp = Math.min(100, p.hp + 20); } if (sc.m < 12) ev(s, 'month', null, sc.m); }
+    if (sc.m !== old) { if (old >= 0) { s.mem = sc.m; ev(s, 'memory', null, sc.m - 1); for (const p of s.pl) p.hp = Math.min(100, p.hp + DIF[s.ez].rest); } if (sc.m < 12) ev(s, 'month', null, sc.m); }
     for (const h of s.hp) h.out = sc.h.includes(h.k) ? 0 : 1;
     sc.h.forEach((k, i) => { const o = s.hp.find(h => h.k === k); if (o) { o.xe = sc.x + sc.w; return; } s.hp.push({ id: s.nid++, k, x: s.cam - 20 - i * 24, y: 149, z: 0, f: 1, st: 'walk', s: 0, cd: 100 + i * 80, tm: 0, n: 0, out: 0, xe: sc.x + sc.w }); });
   }

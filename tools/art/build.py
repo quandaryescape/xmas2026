@@ -1,7 +1,7 @@
 """Renders everything and packs it into /public/assets."""
-import json, os, sys
+import hashlib, json, os, sys
 from PIL import Image
-import heroes, people, foes, scenes, font
+import heroes, people, family, foes, scenes, font
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'public', 'assets')
 def anchor(key, im):
     n = key.split('.')[0]
@@ -28,7 +28,7 @@ def pack(frames, name, W=1024):
         if p not in done: S.paste(im, p); done.add(p)
     S.save(f'{OUT}/{name}.png', optimize=True); print(name, S.size, len(items), os.path.getsize(f'{OUT}/{name}.png')//1024, 'KB'); return pos
 if __name__ == '__main__':
-    os.makedirs(OUT, exist_ok=True); fr = heroes.build(); fr.update(people.build()); fr.update(foes.build())
+    os.makedirs(OUT, exist_ok=True); fr = heroes.build(); fr.update(people.build()); fr.update(family.build()); fr.update(foes.build())
     meta = {'sprites': pack(fr, 'sprites')}; meta['font'] = {k: v for k, v in font.G.items()}; meta['scenes'] = {}; tot = 0
     for n, W, F, M, G in scenes.render_all():
         meta['scenes'][n] = [W, scenes.S[n][1], scenes.S[n][2]]
@@ -37,4 +37,8 @@ if __name__ == '__main__':
             try: q = q.quantize(65, Image.FASTOCTREE, dither=0) if False else q
             except Exception: pass
             q.save(p, optimize=True); tot += os.path.getsize(p)
+    h = hashlib.sha1()                      # image links carry this, so a new build never mixes with cached old art
+    for f in sorted(os.listdir(OUT)):
+        if f.endswith('.png'): h.update(open(f'{OUT}/{f}', 'rb').read())
+    meta['v'] = h.hexdigest()[:8]
     json.dump(meta, open(f'{OUT}/meta.json', 'w'), separators=(',', ':')); print('scenes', tot//1024, 'KB')

@@ -504,11 +504,15 @@ def items():
         f.poly([(-8, -11), (8, -11), (8, 0), (-8, 0)], GOLD, shade=lambda X, Y: 3 if Y < -9 else 1 if X > 5 or Y > -3 else 2); f.ell((0, -6.5), 1.9, 1.9, [INK, INK]); f.cap((0, -6), (0, -3), .9, 1.1, [INK, INK])
     def gaunt(f):
         f.cap((-6, -5), (0, -8), 5, 5.4, BLU); [f.ell((5, -12+k*4), 3, 2.4, BLU, grp=3+k) for k in range(3)]; f.cap((-7, -9), (-7, -1), 1.8, 1.8, GOLD); f.ell((0, -8), 2.2, 2.2, ramp('2ca0d8', '80f0ff', 'ffffff'))
-    def coffee(f): f.cap((0, -13), (0, -4), 5.4, 4.6, GLOVE, decal=lambda u, v, i, X, Y: GRN[i] if .3 < u < .75 else None); f.ell((0, -15), 5.6, 2, BRN)
+    def drpepper(f):                                  # a maroon can with a silver lid
+        C = ramp('3c0814', '6c1024', '9c1c34', 'cc4058'); f.poly([(-7, -20), (7, -20), (7, -1), (-7, -1)], C, shade=lambda X, Y: 3 if X in (-6, -5) else 1 if X >= 4 else 0 if X >= 6 else 2)
+        f.cap((-5.4, -20.4), (5.4, -20.4), 1.5, 1.5, STEEL); f.cap((-5.4, -.8), (5.4, -.8), 1.1, 1.1, STEEL); f.dot(1, -21, INK)
+        for k, r in enumerate(('##..##.', '#.#.#.#', '#.#.##.', '#.#.#.#', '##..#.#')): [f.dot(-4+i+(1 if i > 3 else 0), -17+k, W) for i, c in enumerate(r) if c == '#']
+        [f.dot(x, -10, W) for x in range(-6, 7)]; [f.dot(x, y, W) for x, y in ((-5, -8), (-4, -8), (-5, -7), (-3, -8), (-2, -7), (-1, -8), (0, -8), (0, -7), (2, -8), (3, -8), (2, -7), (4, -7), (5, -8))]; [f.dot(x, -5, hx('e8a0ac')) for x in range(-6, 7)]
     def bomb(f):
         f.poly([(-8, -14), (8, -14), (8, 0), (-8, 0)], GRN, shade=lambda X, Y: 3 if X < -5 else 1 if X > 4 else 2); f.cap((0, -13), (0, -1), 1.6, 1.6, REDR); f.cap((-7, -7), (7, -7), 1.4, 1.4, REDR); f.ell((-3, -16), 3, 2, REDR); f.ell((3, -16), 3, 2, REDR); f.dot(0, -19, hx('ffe060'), False)
     def memory(f): f.poly([(-8, -19), (8, -19), (8, 0), (-8, 0)], FURW, tone=3); f.poly([(-6, -17), (6, -17), (6, -5), (-6, -5)], BLU, shade=lambda X, Y: 3 if Y < -12 else 2 if Y < -9 else 0); f.ell((3, -14), 1.8, 1.8, GOLD); f.ell((-2, -7), 3.4, 2.4, GRN)
-    for n, fn in dict(pizza=pz, cocoa=cocoa, greenie=greenie, skates=skates, medal=medal, printer=printer, lock=lock, gaunt=gaunt, coffee=coffee, bomb=bomb, memory=memory).items(): I['item.'+n+'.0'] = item(fn)
+    for n, fn in dict(pizza=pz, cocoa=cocoa, greenie=greenie, skates=skates, medal=medal, printer=printer, lock=lock, gaunt=gaunt, drpepper=drpepper, bomb=bomb, memory=memory).items(): I['item.'+n+'.0'] = item(fn)
     # projectiles
     def snow(f): f.ell((0, -9), 4.4, 4.4, FURW)
     def plate(f): f.ell((0, -9), 7, 3, GLOVE); f.ell((0, -9.5), 4, 1.5, ramp('9aa0b8', 'ccd2e2')); 

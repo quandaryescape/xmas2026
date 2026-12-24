@@ -1,4 +1,4 @@
-"""Friends & family cameos."""
+"""Friends. Family members live in family.py and share these face maps."""
 from px import *
 from human import *
 from heroes import YSH, OVR, PUR, KHAKI, SHOE
@@ -258,7 +258,7 @@ def pirate_skirt(f, ps, hip, ch):
 RED3 = ramp('5a0f20', 'a01c2c', 'd8323a', 'ff6a5a')
 def bouquet(f, ps, out):
     h = out['hf']
-    for i, c in enumerate(('ffffff', '88a8f0', 'f0a040', 'ffffff', '58a050', '7cc060')):
+    for i, c in enumerate(('58a050', '7cc060', 'ffffff', 'f0a040', '88a8f0', 'ffffff')):
         f.ell((h[0]-3+(i*5) % 7, h[1]-4+(i*3) % 5), 2.1, 2.1, ramp('406040', c, c, 'ffffff'))
 
 SV = dict(hc='8a4a2c', hd='552a1c', hl='b46a3c', eye='5a7a9a')
@@ -268,24 +268,11 @@ N = {
  'steverun': person(head(FF, H_BUN, **SV), PNK, ramp('5c1038', '96205c', 'c43c80', 'e870a8'), shin=ramp('8a4a3c', 'd8946f', 'f8c6a0', 'ffe2c6'), shoe=PNK, fore=PNK, dtop=bib),
  'piper': person(head(FF, H_CURL, **PV), BLACK, LEG, shoe=BLACK, sleeve=ramp('8a4a3c', 'd8946f', 'f8c6a0', 'ffe2c6'), dtop=xvest),
  'pirate': person(head(FF, H_CURL, tri=True, **PV), BLACK, LEG, shoe=BLACK, over=pirate_skirt, dtop=xvest, fore=BRN),
- 'mom': person(head(FF, H_BOB, '3a2420', '20141a', '5c3a30'), WHT, NAV, dtop=stripes(BLU), dsleeve=stripes(BLU), fore=WHT),
- 'bro': person(head(FM, H_SHORT, '5a3a26', '35211a', '7d5434', cap=('a8b0c4', 'f4f6fc'), glasses=True), WHT, KHAKI, shoe=WSH),
- 'sis': person(head(FF, H_LONG, '6c442a', '40281c', '94643c'), WHT, KHAKI, shoe=WSH),
- 'teen': person(head(FM, H_SHORT, 'a8703c', '70441f', 'c89458', cap=('a87818', 'e8b43c')), ORG, GRY2, kid=True),
- 'bride': person(head(FF, H_BOB, '8a6238', '5a3c24', 'b48850'), WSH, WSH, shoe=KHAKI, over=gown(WSH), sleeve=WSH, front=bouquet),
- 'groom': person(head(FM, H_SHORT, '2a1c1c', '181018', '443030'), BRN, BRN, shoe=ORG, fore=BRN, dtop=suit),
- 'matt': person(head(FM, H_SHORT, '5a4a34', '3c2c20', '7c6444', cap=('8a8460', 'c8c094')), BLU, BRN, shoe=BRN),
- 'shelise': person(head(FF, H_LONG, 'e8c070', 'b08a44', 'ffe8a8', eye='4a7ab0'), WHT, BLACK, dtop=stripes(GRY2, 3), dsleeve=stripes(GRY2, 3)),
- 'kida': person(head(FF, H_LONG, 'f4d88c', 'c8a456', 'fff0c0', eye='4a7ab0'), PNK, BLACK, shin=ramp('8a4a3c', 'd8946f', 'f8c6a0', 'ffe2c6'), shoe=PPL, kid=True),
- 'kidb': person(head(FM, H_SHORT, 'ecc87c', 'c09850', 'fff0c0', eye='4a7ab0'), WHT, KHAKI, shin=ramp('8a4a3c', 'd8946f', 'f8c6a0', 'ffe2c6'), shoe=BLU, kid=True),
- 'mdad': person(head(FM, H_SHORT, 'd8dce4', 'a4a8b8', 'f4f6fc', cap=('141c38', '24305c'), brow='a4a8b8'), GRY2, NAV, fore=GRY2),
- 'mmom': person(head(FF, H_CURL, 'e4e6ee', 'b0b4c4', 'ffffff', eye='4a7ab0', brow='b0a8a0'), PPL, NAV, fore=PPL),
  'red': person(head(FF, H_CURL, 'd8642c', '9c3c18', 'f49050'), BLACK, BLACK, fore=BLACK),
  'joe': person(head(FM, H_SHORT, '1c1820', '100c14', '3a3444'), BLACK, JEAN),
  'dal': person(head(FF, H_BUN, 'e0b468', 'a87c3c', 'f8dc9c', glasses=True), MAR, JEAN, fore=MAR),
- 'dad': person(head(FM, H_SHORT, '6c4a30', '44301e', '8c6844'), NAV, JEAN),
 }
-HELP = ('stevee', 'steverun', 'piper', 'pirate')
+HELP = ('stevee', 'steverun', 'piper', 'pirate', 'red', 'joe')
 def build():
     out = {}
     for n, sp in N.items():
