@@ -97,7 +97,7 @@ function drawHow() {
   text(`${P + 1}/4   ${T ? 'A' : 'ENTER'}: NEXT`, 128, 210, '#ffe27a', { c: 1 }); hit(0, 0, VW, VH, () => { sfx('sel'); if (++G.page > 3) { if (G.scr === 'how') go('title'); else G.how = false; } });
 }
 // ---- the album at the end: the drawn postcards with everybody in them ----
-const WHO = [{}, { a: [['mom', 'sis2', 'mb2w', 'capguy'], ['bro', 'sis', 'mb2']], k: ['girl', 'boy', 'teen'] }, { a: [['stevee', 'piper']] }, {}, {}, { a: [['mom2', 'dad', 'blonde2', 'sis2', 'capguy'], ['bride', 'groom']] }, { a: [['matt', 'shelise']], k: ['kida', 'kidb'] }, { a: [['pirate']] }, {}, { a: [['steverun', 'mmom', 'mdad']] }, { a: [['joe', 'dal']] },
+const WHO = [{}, { a: [['mom', 'sis2', 'mb2w', 'capguy'], ['bro', 'sis', 'mb2']], k: ['girl', 'boy', 'teen'] }, { a: [['stevee', 'piper']] }, {}, {}, { a: [['mom2', 'dad', 'blonde2', 'sis2', 'capguy'], ['bride', 'groom']] }, { a: [['matt', 'shelise']], k: ['kida', 'kidb'] }, { a: [['pirate']] }, { a: [['stevee', 'piper']] }, { a: [['steverun', 'mmom', 'mdad']] }, { a: [['joe', 'dal']] },
   { a: [['mbro', 'mbrow', 'msis', 'msish'], ['mdad2', 'mmom2', 'mom2', 'dad', 'blonde'], ['sisb', 'stache', 'apron', 'capguy', 'bro2', 'navy']], k: ['girl', 'boy', 'teen'] }], CAMX = [60, 170, 80, 110, 90, 90, 100, 90, 110, 500, 60, 150], cards = [];
 function postcard(m) {
   if (cards[m]) return cards[m]; const c = canvas(VW, VH), g = c.getContext('2d'); g.imageSmoothingEnabled = false; const n = m === 5 ? 'wedding' : MSCENE[m]; scene(n, CAMX[m], 0, VW, g); const { a: rows = [], k: kids = [] } = WHO[m], W = [];      // adults in rows, kids between the heroes
