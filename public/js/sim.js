@@ -20,7 +20,7 @@ export const FOE = {
 };
 // the two difficulty settings: s.ez picks NORMAL (0) or EASY (1)
 const DIF = [
-  { hp: 2, boss: 1.4, dmg: 3.6, wind: .8, cd: .2, bcd: 1.8, gang: 3, ai: .32, drop: .05, rest: 0, sp: 1.35, more: 2, crowd: 3, arm: 0, aim: .85, soft: .5, ko: 720, up: 75 },
+  { hp: 2, boss: 1.4, dmg: 3.2, wind: .8, cd: .2, bcd: 1.8, gang: 3, ai: .32, drop: .07, rest: 0, sp: 1.35, more: 2, crowd: 3, arm: 0, aim: .85, soft: .5, ko: 720, up: 75 },
   { hp: 1.12, boss: 1, dmg: 1, wind: 1, cd: 1, bcd: 1, gang: 6, ai: .5, drop: .16, rest: 20, sp: 1, more: 0, crowd: 0, arm: 99, aim: 0, soft: .6, ko: 200, up: 60 },
 ];
 // more: extra foes per wave, crowd: extra attackers at once, arm: ticks into a wind-up after which light hits no longer stop it, aim: how often foes pick a real player, ko: ticks spent knocked out
