@@ -135,7 +135,7 @@ function hurt(s, e, p, dmg, kb, knock, quiet) {
   e.hp -= dmg; if (p && p.c !== undefined) { p.sc += Math.round(dmg) * 10; if (p.st !== 'sp') p.mp = Math.min(100, p.mp + 4); }
   if (!quiet) { ev(s, 'hit', e, knock ? 1 : 0); e.hs = 4; }
   if (e.hp <= 0) {
-    if (e.k === 'boss') { e.hp = 0; e.st = 'dead'; e.s = 0; s.mode = 'won'; s.wt = 0; ev(s, 'bossdead', e); for (const o of s.en) if (o !== e) { o.hp = 0; o.st = 'dead'; o.s = 0; } return; }
+    if (e.k === 'boss') { if (p && p.ko !== undefined) { p.ko++; p.sc += 5000; } e.hp = 0; e.st = 'dead'; e.s = 0; s.mode = 'won'; s.wt = 0; ev(s, 'bossdead', e); for (const o of s.en) if (o !== e) { o.hp = 0; o.st = 'dead'; o.s = 0; } return; }
     e.st = 'dead'; e.s = 0; e.vx = kb || 1; e.vz = 2.4; ev(s, 'die', e); if (p && p.ko !== undefined) { p.ko++; p.sc += 100; }
     if (rnd(s) < .16) drop(s, ['cocoa', 'greenie', 'cocoa', 'pizza', 'coffee'][Math.floor(rnd(s) * 5)], e.x, e.y); return;
   }

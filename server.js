@@ -28,7 +28,7 @@ function seat(r, p) { p.q = []; p.last = 0; p.seq = 0; p.heard = Date.now(); if 
 function join(ws, r, token) {
   let p = token && here(r).find(q => q.token === token); if (p) { if (p.ws && p.ws !== ws) { const old = p.ws; p.ws = null; old.room = null; old.close(); } }
   else { let c = r.pl.findIndex(q => !q); if (c < 0) c = r.pl.findIndex(q => !q.ws); if (c < 0) return send(ws, { t: 'err', m: 'That room is full.', x: 1 }); p = { c, token: crypto.randomBytes(12).toString('base64url'), n: [1, 2, 3].find(n => !here(r).some(q => q.n === n && q.c !== c)), ss: false }; r.pl[c] = p; }
-  p.ws = ws; p.gone = 0; ws.room = r; ws.me = p; r.empty = 0; seat(r, p); tell(r);
+  p.ws = ws; p.gone = 0; ws.room = r; ws.me = p; r.empty = 0; seat(r, p); tell(r); if (r.sim) shot(r);
 }
 function drop(ws, forGood) { const r = ws.room, p = ws.me; ws.room = ws.me = null; if (!r || !p || p.ws !== ws) return; p.ws = null; p.gone = Date.now(); if (forGood) r.pl[p.c] = null; if (r.sim) r.sim.pl[p.c].h = 0; if (!online(r).length) r.empty = Date.now(); tell(r); }
 function begin(r) { r.st = 'play'; r.sim = newGame(crypto.randomInt(1, 1e9), r.pl.map(p => +!!p?.ws)); for (const p of here(r)) seat(r, p); r.acc = 0; tell(r); shot(r); }
