@@ -1,15 +1,15 @@
 // Draws a simulation state: scenery, fighters, effects, HUD.
 import { ctx, spr, shadow, text, tw, wrap, box, bubble, scene, canvas, VW, VH, S } from './gfx.js';
 import { SCENES, LEN, MONTHS, sceneAt } from './level.js';
-import { CH, FOE, SST } from './sim.js';
+import { CH, FOE, SST, KOT } from './sim.js';
 import { sfx, music } from './audio.js';
 const SONG = { jan: 'jingle', disney: 'jingle', beach: 'jingle', c2e2: 'godrest', istanbul: 'wences', croatia: 'wences', kotor: 'wences', sixflags: 'jingle', starved: 'jingle', halfmara: 'joy', wedding: 'joy', bean: 'deck', museum: 'deck', airshow: 'godrest', renfaire: 'godrest', michelin: 'wences', cedar: 'wences', niagara: 'joy', friends: 'jingle', dec: 'deck', boss: 'carol' };
 const BORE = ['DID I MENTION I RAN A MARATHON?', 'SO, 26.2 MILES. NOT KILOMETERS. MILES.', 'ANYWAY, BY MILE 18 MY KNEES...', 'WANT TO SEE MY MARATHON SPLITS?', 'IT WAS A MARATHON. IN NIAGARA FALLS.', "I DON'T LIKE TO BRAG, BUT: MARATHON."];
 const BOSS = [['HO. HO. HO.', '2026 BELONGS TO DOOM CLAUS!'], ['YOUR MEMORIES ARE', 'ON MY NAUGHTY LIST!'], ['ENOUGH! KNEEL', 'BEFORE THE CLAUS!']];
 const TIPS = { cocoa: 'HOT COCOA', pizza: 'CHICAGO DEEP DISH', greenie: 'GREENIE!', drpepper: 'DR PEPPER: SPECIAL READY', skates: 'ROLLER SKATES!', medal: 'MARATHON MEDAL: INVINCIBLE!', printer: '3D PRINTER ONLINE!', lock: 'ESCAPE ROOM! LOCKED IN!', gaunt: 'POWER GAUNTLET: BIG HITS!', bomb: 'JINGLE BOMB!' };
 const LINES = { stevee: ['WE GOT YOUR BACK!', 'NICE HIT!'], piper: ['HAVE SOME ICE CREAM!', 'GET THEM!'], steverun: ['PACE YOURSELF!', 'HYDRATE!'], pirate: ['ARRR!', 'WALK THE PLANK!'], dal: ['DOWN IN FRONT!', 'GET THEM!'], joe: ['SAVE ME A BURGER!', 'NICE HIT!'] };
-export const V = { parts: [], says: [], shake: 0, flash: 0, fcol: '#fff', month: null, card: null, tip: null, go: 0, seen: new Map(), off: new Map(), t: 0, intro: 0, me: 0, zz: 0 };
-export function resetView(me) { Object.assign(V, { parts: [], says: [], shake: 0, flash: 0, month: null, card: null, tip: null, go: 0, t: 0, intro: 470, me, stall: 0 }); V.seen.clear(); V.off.clear(); }
+export const V = { parts: [], says: [], shake: 0, flash: 0, fcol: '#fff', month: null, card: null, tip: null, go: 0, seen: new Map(), off: new Map(), gait: [], t: 0, intro: 0, me: 0, zz: 0 };
+export function resetView(me) { Object.assign(V, { parts: [], says: [], shake: 0, flash: 0, month: null, card: null, tip: null, go: 0, gait: [], t: 0, intro: 470, me, stall: 0 }); V.seen.clear(); V.off.clear(); }
 const R = Math.random, clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 function spark(x, y, n, cols, sp = 2, life = 18, g = .12, size = 2) { for (let i = 0; i < n && V.parts.length < 260; i++) { const a = R() * 6.283, v = sp * (.4 + R() * .8); V.parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - .6, l: life * (.6 + R() * .6), m: life, c: cols[i % cols.length], g, s: size }); } }
 const say = (id, lines, t = 100) => { V.says = V.says.filter(q => q.id !== id); V.says.push({ id, lines, t }); };
@@ -35,7 +35,8 @@ export function events(s) {
       case 'boom': sfx('boom'); V.shake = Math.max(V.shake, 6); spark(x, y - 8, 20, ['#ff9d3c', '#ffe27a', '#ff5d3c', '#5b5470'], 3, 26, .05, 3); break;
       case 'laser': sfx('laser'); V.shake = 5; break; case 'bosstalk': say(e.e, BOSS[e.a] || BOSS[0], 150); sfx('ho'); break; case 'bossfly': sfx('ho'); break;
       case 'bossdead': V.flash = 40; V.fcol = '#fff'; V.shake = 26; sfx('boom'); music(null); break;
-      case 'ko': say(e.e, e.e === 3 ? ['*WHIMPER*'] : ['OOF...'], 60); break; case 'revive': sfx('revive'); break;
+      case 'ko': say(e.e, e.e === 3 ? ['*WHIMPER*'] : ['OOF...'], 60); if (mine) { sfx('no'); V.shake = 9; V.flash = 8; V.fcol = '#ff5d6c'; if (navigator.userActivation?.hasBeenActive) navigator.vibrate?.([60, 40, 140]); } break;
+      case 'wipe': sfx('no'); V.shake = 12; break; case 'retry': V.flash = 14; V.fcol = '#fff'; V.tip = { s: "BACK ON YOUR FEET! LET'S GO!", t: 130 }; break; case 'revive': sfx('revive'); break;
       case 'month': V.month = { m: e.a, t: 190 }; break; case 'memory': V.card = { m: e.a, t: 210 }; sfx('memory'); break;
       case 'scene': { const n = SCENES[e.a].n; if (n !== 'boss') music(SONG[n]); break; } case 'lock': if (e.a === 1) music('carol'); break;
       case 'go': V.go = 150; sfx('go'); break; case 'sleigh': sfx('ho'); V.tip = { s: 'LOOK OUT! DOOM CLAUS FLYBY!', t: 120 }; break; case 'gift': sfx('coin'); break; case 'pop': sfx('pop'); spark(x, y - 8, 6, ['#fff', '#bfe3ff'], 1.4, 12); break;
@@ -50,6 +51,7 @@ export function viewTick(s) {
   for (const [k, o] of V.off) { o.x *= .82; o.y *= .82; o.z *= .82; if (Math.abs(o.x) + Math.abs(o.y) + Math.abs(o.z) < .3) V.off.delete(k); }
   V.stall = !s.lk && s.mode === 'play' && Math.abs(s.cam - (V.lc || 0)) < .05 ? V.stall + 1 : 0; V.lc = s.cam; if (V.stall > 420 && !V.go && V.intro <= 0) { V.go = 150; V.stall = 0; }
   if (s.hp.length && s.lk && V.t % 460 === 200) { const h = s.hp[V.t % s.hp.length], L = LINES[h.k]; if (L && !h.out) say(h.id, [L[(V.t / 460 | 0) % L.length]], 90); }
+  for (const p of s.pl) { const g = V.gait[p.c] ||= { x: p.x, y: p.y, d: 0, w: 0 }, m = Math.abs(p.x - g.x) + Math.abs(p.y - g.y) * .9; g.x = p.x; g.y = p.y; if (p.st === 'walk') { g.w = 8; g.d += m < .2 ? .6 : Math.min(m, 6); } else if (p.st !== 'idle') g.w = 0; else if (g.w) g.w--; }      // legs move with the ground covered
   for (const p of s.pl) { if (p.ss && V.t % 3 === 0) V.parts.push({ x: p.x + R() * 30 - 15, y: p.y - p.z - R() * 20, vx: 0, vy: -1.4 - R(), l: 20, m: 20, c: R() < .5 ? '#ffe27a' : '#fff6c9', g: -.02, s: 2 }); if (p.st === 'sp' && p.c === 2 && p.s > 22 && V.t % 2) V.parts.push({ x: p.x - p.f * 26, y: p.y - 4 - R() * 6, vx: -p.f * R(), vy: -.4, l: 14, m: 14, c: '#d9d4ea', g: 0, s: 3 }); if (p.sk && p.st === 'walk' && V.t % 5 === 0) V.parts.push({ x: p.x - p.f * 8, y: p.y, vx: -p.f, vy: -.5, l: 9, m: 9, c: '#ffe27a', g: .1, s: 1 }); }
 }
 export function smooth(a, b) {        // remember how far each fighter moved when a server correction arrives, then ease it out
@@ -61,8 +63,8 @@ function aura(x, y, dog) {
   const w = dog ? 34 : 19, h = dog ? 50 : 66, t = V.t; for (const [k, col] of [[1, 'rgba(255,196,40,.34)'], [.72, 'rgba(255,240,150,.42)']]) { ctx.fillStyle = col; for (let i = -w; i < w; i += 2) { const u = i / w, H = (Math.sqrt(1 - u * u) * h + Math.sin(i * .9 + t * .55) * 7 + Math.sin(i * 2.3 - t * .8) * 5) * k; if (Math.abs(u) < k && H > 0) ctx.fillRect(Math.round(x + i), Math.round(y + 3 - H), 2, Math.round(H)); } }
 }
 function pose(p) {
-  const s = p.s, f = (n, r) => Math.floor(s / r) % n; switch (p.st) {
-    case 'idle': return 'idle.' + (Math.floor((V.t + p.c * 9) / 14) % 4); case 'walk': return 'walk.' + (p.sk ? [1, 1, 5, 5][f(4, 9)] : f(8, p.c === 2 ? 7 : 5)); case 'p1': case 'p2': return p.st + '.' + (s < 3 ? 0 : s < 10 ? 1 : 2); case 'up': return 'up.' + (s < 5 ? 0 : s < 9 ? 1 : s < 19 ? 2 : 3); case 'kick': return 'kick.' + (s < 5 ? 0 : s < 8 ? 1 : s < 18 ? 2 : 3);
+  const s = p.s, f = (n, r) => Math.floor(s / r) % n, g = V.gait[p.c]; switch (p.st) {
+    case 'idle': if (!(g?.w && !p.sk)) return 'idle.' + (Math.floor((V.t + p.c * 9) / 14) % 4); case 'walk': return 'walk.' + (p.sk ? [1, 1, 5, 5][f(4, 9)] : Math.floor((g?.d || 0) / [6.75, 7.25, 15][p.c]) % 8); case 'p1': case 'p2': return p.st + '.' + (s < 3 ? 0 : s < 10 ? 1 : 2); case 'up': return 'up.' + (s < 5 ? 0 : s < 9 ? 1 : s < 19 ? 2 : 3); case 'kick': return 'kick.' + (s < 5 ? 0 : s < 8 ? 1 : s < 18 ? 2 : 3);
     case 'jump': return 'jump.' + (p.vz > 0 ? 0 : 1); case 'jk': return 'jk.0'; case 'hurt': return 'hurt.' + (s < 8 ? 0 : 1); case 'fall': return 'fall.0'; case 'down': case 'ko': return 'down.0'; case 'getup': return 'getup.0'; case 'win': return 'win.' + f(2, 18);
     case 'sp': return p.c === 2 ? s < 22 ? 'sp.' + f(3, 5) : 'run.' + f(6, 3) : p.c === 1 ? 'sp.' + (s < 14 ? 0 : s < 40 ? 1 : 2) : 'sp.' + f(3, 14);
   } return 'idle.0';
@@ -75,6 +77,7 @@ function player(s, p, cx) {
   spr(n, x, y, p.f, '', al); if (p.md) spr(n, x, y, p.f, ['g', 'w', 'b'][V.t / 4 % 3 | 0], .5); if (p.hs && p.st !== 'sp' && (p.st === 'hurt' || p.st === 'fall')) spr(n, x, y, p.f, 'w', .8);
   if (p.sk && p.z <= 0 && !['fall', 'down', 'ko', 'win'].includes(p.st)) { const L = p.c === 2 ? [-16, -10, 9, 15] : [-7, -2, 4, 9]; for (const d of L) { ctx.fillStyle = '#0a0812'; ctx.fillRect(Math.round(x + d * p.f) - 2, gy - 1, 4, 4); ctx.fillStyle = V.t % 6 < 3 ? '#ff6fae' : '#ffd3e6'; ctx.fillRect(Math.round(x + d * p.f) - 1, gy, 2, 2); } }
   if (p.st === 'ko') for (let i = 0; i < 3; i++) { const a = V.t * .1 + i * 2.1; text('*', x + Math.cos(a) * 12, y - 20 + Math.sin(a) * 4, '#ffe27a', { o: '#1a1330' }); }
+  if (p.st === 'ko' && s.mode === 'play' && !s.wo) text(Math.max(1, Math.ceil((KOT(s) - p.s) / 60)), x, y - 46, '#fff', { s: 2, c: 1, o: '#5a1030', ow: 2 });      // seconds until they get up
   if (p.ss && s.mode === 'play' && p.st !== 'ko' && (p.ss > 180 || V.t % 16 < 11)) text(Math.ceil(p.ss / 60), x, y - (p.c === 2 ? 58 : 64) - 25, p.ss > 180 ? '#ffe27a' : '#fff', { s: 2, c: 1, o: '#8c1230', ow: 2 });      // seconds of Super Saiyan left
   if (p.c === V.me && V.showMe) { const b = y - (p.c === 2 ? 58 : 64) - (p.ss ? 6 : 0) + (V.t % 40 < 20 ? 0 : 1); ctx.fillStyle = '#06060e'; ctx.fillRect(Math.round(x) - 5, b, 11, 4); ctx.fillRect(Math.round(x) - 3, b + 3, 7, 3); ctx.fillStyle = '#ffe27a'; ctx.fillRect(Math.round(x) - 4, b + 1, 9, 2); ctx.fillRect(Math.round(x) - 2, b + 3, 5, 1); ctx.fillRect(Math.round(x), b + 4, 1, 1); }
 }
@@ -85,7 +88,7 @@ function foe(s, e, cx) {
   switch (e.st) { case 'wind': n = 'wind.0'; break; case 'atk': n = 'atk.0'; break; case 'rec': n = 'walk.0'; break; case 'hurt': case 'fall': n = 'hurt.0'; break; case 'down': case 'sleep': n = 'down.0'; break; case 'dead': n = e.s < 14 ? 'hurt.0' : 'down.0'; break; case 'lock': n = 'hurt.0'; break; default: n = 'walk.' + (Math.floor((s.t + e.id * 5) / (F.sp > .9 ? 5 : 7)) % 4); }
   if (e.st === 'dead' && e.s > 22 && e.s % 4 < 2) return; shadow(x, gy, F.big ? 18 : 11, fl ? .18 : .28); const jx = e.st === 'wind' && V.t % 4 < 2 ? 1 : 0; n = e.k + '.' + n;
   spr(n, x + jx, gy - z, e.f); if (e.hs) spr(n, x + jx, gy - z, e.f, 'w', .85); else if (e.st === 'wind' && V.t % 8 < 4) spr(n, x + jx, gy - z, e.f, 'g', .35);
-  const top = gy - z - (S[n] ? S[n][5] : 50); if (e.st === 'wind') text('!', x, top - 11, '#ffe27a', { o: '#b01030', c: 1 }); if (e.st === 'sleep') zzz(x, top + 8); if (e.st === 'lock') { spr('fx.cage.0', x, gy + 3, 1); const t = e.tm - e.s; if (t < 90 && t % 12 < 6) spr('fx.cage.0', x, gy + 3, 1, 'w', .5); }
+  const top = gy - z - (S[n] ? S[n][5] : 50); if (e.st === 'wind') s.ez ? text('!', x, top - 11, '#ffe27a', { o: '#b01030', c: 1 }) : text('!', x, top - 18, V.t % 6 < 3 ? '#fff' : '#ffe27a', { s: 2, o: '#b01030', ow: 2, c: 1 }); if (e.st === 'sleep') zzz(x, top + 8); if (e.st === 'lock') { spr('fx.cage.0', x, gy + 3, 1); const t = e.tm - e.s; if (t < 90 && t % 12 < 6) spr('fx.cage.0', x, gy + 3, 1, 'w', .5); }
   if (F.big && e.hp < e.mh && e.hp > 0) { ctx.fillStyle = '#06060e'; ctx.fillRect(Math.round(x) - 14, top - 6, 28, 4); ctx.fillStyle = '#ff5d6c'; ctx.fillRect(Math.round(x) - 13, top - 5, Math.round(26 * e.hp / e.mh), 2); }
 }
 function boss(s, e, x, gy, z) {
@@ -131,16 +134,21 @@ export function face(c, x, y, ss, g = ctx) { g.save(); g.beginPath(); g.rect(x, 
 function hud(s, view) {
   ctx.fillStyle = 'rgba(10,8,24,.82)'; ctx.fillRect(0, 0, VW, 27); ctx.fillStyle = '#ffe27a'; ctx.fillRect(0, 27, VW, 1);
   s.pl.forEach((p, i) => {
-    const x = 2 + i * 85, me = p.c === V.me; ctx.fillStyle = me ? '#ffe27a' : '#4a4670'; ctx.fillRect(x, 2, 22, 22); ctx.fillStyle = me ? '#6a3a55' : '#2a2748'; ctx.fillRect(x + 1, 3, 20, 20); face(p.c, x + 1, 3, p.ss); if (p.st === 'ko') { ctx.fillStyle = 'rgba(10,8,24,.65)'; ctx.fillRect(x + 1, 3, 20, 20); text(Math.ceil((200 - p.s) / 60), x + 11, 9, '#fff', { c: 1 }); }
+    const x = 2 + i * 85, me = p.c === V.me; ctx.fillStyle = me ? '#ffe27a' : '#4a4670'; ctx.fillRect(x, 2, 22, 22); ctx.fillStyle = me ? '#6a3a55' : '#2a2748'; ctx.fillRect(x + 1, 3, 20, 20); face(p.c, x + 1, 3, p.ss); if (p.st === 'ko') { ctx.fillStyle = 'rgba(10,8,24,.65)'; ctx.fillRect(x + 1, 3, 20, 20); if (!s.wo) text(Math.max(1, Math.ceil((KOT(s) - p.s) / 60)), x + 11, 9, '#fff', { c: 1 }); }
     text(NAME[i], x + 25, 2, me ? '#ffe27a' : '#fff'); const tag = p.h ? (p.idle >= 720 ? 'ZZZ' : me ? 'YOU' : 'P' + (view.num?.[i] || '')) : 'CPU'; if (i !== 2 || p.h && !me) text(tag, x + 81, 2, me ? '#6fe08a' : '#8e89b8', { r: 1 });
-    ctx.fillStyle = '#06060e'; ctx.fillRect(x + 24, 11, 58, 6); ctx.fillStyle = '#5a1030'; ctx.fillRect(x + 25, 12, 56, 4); const h = clamp(p.hp / 100, 0, 1); ctx.fillStyle = h > .5 ? '#4ed67a' : h > .25 ? '#ffc93c' : V.t % 16 < 8 ? '#ff5d6c' : '#fff'; ctx.fillRect(x + 25, 12, Math.round(56 * h), 4); ctx.fillStyle = 'rgba(255,255,255,.4)'; ctx.fillRect(x + 25, 12, Math.round(56 * h), 1);
+    ctx.fillStyle = '#06060e'; ctx.fillRect(x + 24, 11, 58, 6); ctx.fillStyle = '#5a1030'; ctx.fillRect(x + 25, 12, 56, 4); const h = clamp(p.hp / 100, 0, 1); ctx.fillStyle = h > .5 ? '#4ed67a' : h > .25 ? '#ffc93c' : V.t % 16 < 8 ? '#ff5d6c' : '#fff'; ctx.fillRect(x + 25, 12, Math.round(56 * h), 4); ctx.fillStyle = 'rgba(255,255,255,.4)'; ctx.fillRect(x + 25, 12, Math.round(56 * h), 1); if (p.st === 'ko' && !s.wo) { ctx.fillStyle = '#7d78b8'; ctx.fillRect(x + 25, 12, Math.round(56 * clamp(p.s / KOT(s), 0, 1)), 4); }
     const full = p.mp >= 100; ctx.fillStyle = '#06060e'; ctx.fillRect(x + 24, 18, 58, 5); ctx.fillStyle = full ? V.t % 12 < 6 ? '#fff' : '#ffe27a' : '#3aa0ff'; ctx.fillRect(x + 25, 19, Math.round(56 * p.mp / 100), 3);
     if (p.ss) { ctx.fillStyle = p.ss < 180 && V.t % 12 < 6 ? '#fff' : '#ffb020'; ctx.fillRect(x + 25, 24, Math.ceil(56 * p.ss / SST), 2); }
   });
   const b = s.en.find(e => e.k === 'boss'); if (b && s.mode === 'play' && b.st !== 'intro') { text('DOOM CLAUS', 128, 213, '#fff', { c: 1, o: '#06060e' }); ctx.fillStyle = '#06060e'; ctx.fillRect(27, 204, 202, 8); ctx.fillStyle = '#4a1024'; ctx.fillRect(28, 205, 200, 6); const h = b.hp / b.mh; ctx.fillStyle = h > .68 ? '#4ed67a' : h > .34 ? '#ffc93c' : '#ff5d6c'; ctx.fillRect(28, 205, Math.round(200 * h), 6); ctx.fillStyle = '#fff'; ctx.fillRect(28 + 136, 205, 1, 6); ctx.fillRect(28 + 68, 205, 1, 6); }
+  if (s.mode === 'play' && !s.ez) {
+    const me = s.pl[V.me], band = (y, h) => { ctx.fillStyle = 'rgba(12,9,34,.78)'; ctx.fillRect(0, y, VW, h); ctx.fillStyle = '#ff5d6c'; ctx.fillRect(0, y, VW, 1); ctx.fillRect(0, y + h - 1, VW, 1); };
+    if (s.wo) { ctx.fillStyle = `rgba(8,5,20,${Math.min(.6, (240 - s.wo) / 60)})`; ctx.fillRect(0, 28, VW, VH - 28); band(84, 44); text("EVERYONE'S DOWN!", 128, 90, '#fff', { s: 2, c: 1, o: '#8c1230', ow: 2 }); text('CATCH YOUR BREATH...', 128, 113, '#ffe27a', { c: 1 }); }
+    else if (me?.st === 'ko' && !V.month) { band(40, 36); text('KNOCKED OUT!', 128, 45, '#fff', { s: 2, c: 1, o: '#8c1230', ow: 2 }); text(s.lk ? 'BACK IN ' + Math.max(1, Math.ceil((KOT(s) - me.s) / 60)) + '. YOUR CREW FIGHTS ON!' : 'YOUR CREW IS HELPING YOU UP', 128, 65, '#ffe27a', { c: 1 }); }
+  }
   if (V.month) { const t = V.month.t, k = t > 170 ? (190 - t) / 20 : t < 20 ? t / 20 : 1, y = 44 - (1 - k) * 50; ctx.globalAlpha = k; const m = MONTHS[V.month.m]; ctx.fillStyle = 'rgba(12,9,34,.72)'; ctx.fillRect(0, y - 7, VW, 36); ctx.fillStyle = '#ffe27a'; ctx.fillRect(0, y - 7, VW, 1); ctx.fillRect(0, y + 28, VW, 1); text(m, 128, y, '#fff', { s: 3, c: 1, o: '#8c1230', ow: 2 }); ctx.globalAlpha = 1; }
   if (V.card) { const t = V.card.t, k = t > 190 ? (210 - t) / 20 : t < 20 ? t / 20 : 1, y = VH - 60 * k * 1.55 + 0; box(78, y, 100, 88, '#fff', '#fff'); ctx.drawImage(thumb(MSCENE[V.card.m]), 80, Math.round(y) + 2); text('MEMORY SAVED!', 128, y + 70, '#c22a44', { c: 1 }); text(`${V.card.m + 1} OF 12`, 128, y + 79, '#5b5470', { c: 1 }); }
-  if (V.tip && !V.month) { const a = Math.min(1, V.tip.t / 14); ctx.globalAlpha = a; { const w = tw(V.tip.s) + 12; ctx.fillStyle = 'rgba(12,9,34,.72)'; ctx.fillRect(Math.round(128 - w / 2), 31, w, 13); } text(V.tip.s, 128, 34, V.tip.g ? V.t % 8 < 4 ? '#fff' : '#ffd54a' : '#fff', { c: 1, o: V.tip.g ? '#a04a00' : '#1a1330' }); ctx.globalAlpha = 1; }
+  if (V.tip && !V.month && !(s.pl[V.me]?.st === 'ko' && !s.ez)) { const a = Math.min(1, V.tip.t / 14); ctx.globalAlpha = a; { const w = tw(V.tip.s) + 12; ctx.fillStyle = 'rgba(12,9,34,.72)'; ctx.fillRect(Math.round(128 - w / 2), 31, w, 13); } text(V.tip.s, 128, 34, V.tip.g ? V.t % 8 < 4 ? '#fff' : '#ffd54a' : '#fff', { c: 1, o: V.tip.g ? '#a04a00' : '#1a1330' }); ctx.globalAlpha = 1; }
   if (V.go && V.go % 30 > 9 && !s.lk) { text('GO', 206, 92, '#ffe27a', { s: 2, o: '#8c1230' }); const x = 232 + (V.go % 30 > 20 ? 2 : 0); ctx.fillStyle = '#8c1230'; for (let i = 0; i < 12; i++) ctx.fillRect(x + i - 1, 88 + i, 3, 24 - i * 2); ctx.fillStyle = '#ffe27a'; for (let i = 0; i < 9; i++) ctx.fillRect(x + i, 91 + i, 2, 18 - i * 2); }
   if (V.intro > 0 && V.intro < 280 && s.mode === 'play' && s.t < 600) { const L = V.intro > 130 ? ['DOOM CLAUS STOLE OUR', 'MEMORIES OF 2026!'] : ["LET'S GO GET", 'THEM BACK!']; const p = s.pl[V.intro > 130 ? 0 : 1]; bubble(L, p.x - s.cam, p.y - p.z - 57); }
 }

@@ -24,3 +24,13 @@ export function zoom(list) {
     W.draw(s, {}); g.drawImage(cv, 0, 0, 256, 224, (i % 2) * 512, (i >> 1) * 448, 512, 448);
   }); return show();
 }
+// Normal mode: warnings, knocked out, everybody down, back up; walk(): every 8th tick of the crew walking to the next month
+const quad = i => g.drawImage(cv, 0, 0, 256, 224, (i % 2) * 512, (i >> 1) * 448, 512, 448), down = p => { p.st = 'ko'; p.s = 0; p.hp = 0; p.z = 0; p.vz = 0; };
+export function hard() {
+  window.__G.scr = 'load'; g.imageSmoothingEnabled = false; let s = mk('sixflags', 120); for (let i = 0; i < 400 && s.en.filter(e => e.st === 'wind').length < 2; i++) run(s, 1); W.V.month = W.V.tip = null; W.draw(s, {}); quad(0);
+  s = mk('niagara', 60); run(s, 160); down(s.pl[0]); run(s, 200); W.V.month = W.V.tip = null; W.draw(s, {}); quad(1); s.pl.forEach(down); run(s, 60); W.draw(s, {}); quad(2); run(s, 195); W.draw(s, {}); quad(3); return show();
+}
+export function walk() {
+  window.__G.scr = 'load'; g.imageSmoothingEnabled = false; g.fillStyle = '#000'; g.fillRect(0, 0, 1024, 896); const s = mk('istanbul', 250); s.zi = lv.ZONES.findIndex(q => q.x > s.cam); run(s, 90, () => [2, 0, 0]); W.V.month = W.V.tip = null;
+  for (let i = 0; i < 16; i++) { W.draw(s, {}); g.drawImage(cv, 0, 110, 256, 112, (i % 4) * 256, (i >> 2) * 112, 256, 112); run(s, 8, () => [2, 0, 0]); } return show();
+}
