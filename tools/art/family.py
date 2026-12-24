@@ -264,7 +264,50 @@ FADE = """
 ...GHH..................
 ....GG..................
 """
+PULLED = """
+........hhhhhhhhh.......
+......hhjiihhijhhhh.....
+....hhjiihhhhiijhhhh....
+...hhjihhhhHhhiijhhhh...
+..hhjihhhhHhhhhiijhhhh..
+..hhihhhhHhhhhhhijhhhh..
+..hhihhhHs....sHhhihhh..
+..hhihhHs......sHhhihh..
+..hhihH.........HHhihh..
+..hhhhH...........Hhhh..
+..hhhH.............Hhh..
+..hhhH..............hh..
+..hhH................h..
+..hhH...................
+..HhH...................
+..HhH...................
+...Hh...................
+...hh...................
+..hhH...................
+..hhH...................
+..hH....................
+..hH....................
+"""
+# hair piled on top: these rows sit above the head
+TOPKNOT = """
+.........hhhhhh.........
+.......hhiihhihhh.......
+......hhihhjhhhihh......
+......hihhhhhhjhhh......
+......hhhjhhhhhhhH......
+......HhhhhhjhhhHH......
+.......HHhhhhhHHH.......
+"""
 # ---- hats and extras ----
+FLATCAP = """
+........ccccccccc.......
+.....cccccoccccccccc....
+...cccoccccccocccccccc..
+..ccccccccocccccccoccccc
+.cccocccccccccocccccccCC
+.ccccccccocccccccccCCCCC
+.CCCCCCCCCCCCCCCCCCCCCC.
+"""
 CREAMCAP = """
 .......ccccccccc........
 .....cccCccccCcccc......
@@ -314,7 +357,7 @@ def px_(rows, pts, ch, only=None):
     for x, y in pts:
         if 0 <= y < len(A) and 0 <= x < 24 and (only is None or A[y][x] in only): A[y][x] = ch
     return [''.join(r) for r in A]
-def head(face, hair, hc, hd, hl, hj=None, eye='4a3020', brow=None, lips='a8485a', beard=None, stache=None, specs=None, hat=None, hatc=None, shades=False, frame='14101a', old=False, freck=False, cut=0):
+def head(face, hair, hc, hd, hl, hj=None, eye='4a3020', brow=None, lips='a8485a', beard=None, stache=None, specs=None, hat=None, hatc=None, shades=False, frame='14101a', old=False, freck=False, cut=0, top=None):
     m = lambda a, t: tuple(int(x*t) for x in hx(a)); mix = lambda a, b, t: tuple(int(x*(1-t)+y*t) for x, y in zip(hx(a), hx(b)))
     man = face in (M1, M2)
     pal = {'h': hx(hc), 'H': hx(hd), 'i': hx(hl), 'j': hx(hj or hl), 'G': mix(hd, 'd29070', .45), 'l': hx('ffdcc0'), 's': hx('f4c09c'), 'S': hx('d29070'), 'd': hx('a06048'), 'b': hx(brow or hd), 'w': hx('ffffff'), 'k': hx('1c1218'), 'e': hx(eye), 'E': m(eye, .55),
@@ -334,8 +377,24 @@ def head(face, hair, hc, hd, hl, hj=None, eye='4a3020', brow=None, lips='a8485a'
         g = px_(g, [(x, 11) for x in range(7, 13)]+[(x, 15) for x in range(8, 12)]+[(7, 12), (7, 13), (7, 14), (12, 12), (12, 13), (12, 14), (13, 12), (14, 12)]+[(x, 11) for x in range(15, 20)]+[(x, 15) for x in range(16, 19)]+[(15, 12), (15, 13), (15, 14), (19, 12), (19, 13), (19, 14), (6, 12), (5, 12)], 'g')
     if hat: g = over(g, hat)
     if shades: g = over(g, SHADES, 1)
-    return dict(rows='\n'.join(g), pal=pal, drop=len(g)-24)
+    drop = len(g)-24
+    if top: g = top.strip('\n').split('\n')+g
+    return dict(rows='\n'.join(g), pal=pal, drop=drop)
 
+HAIRUP = '\n'.join(TIED.strip('\n').split('\n')[:13])
+FRINGE = '\n'.join(over(LONGDK.strip('\n').split('\n'), '''
+........................
+........................
+........................
+........................
+........................
+......hhihhhhhhih.......
+......hhihhhihhhihh.....
+.......hihhhihhhihhh....
+.......hhihhhihhhihh....
+.......Hhihhhihhhih.....
+........H.hH.hhH.H......
+'''))
 # ---- clothes ----
 def vstripe(c, n=3): return lambda u, v, i, x, y: c[i] if int(x+60) % n == 0 else None
 def shirt(u, v, i, x, y):
@@ -375,6 +434,34 @@ def dino(u, v, i, x, y):
 def gingham(u, v, i, x, y):
     a, b = int(x+60) % 4 < 2, int(y+60) % 4 < 2
     return hx('22202c') if a and b else hx('8c90a0') if a or b else None
+def logo(col, dots=None):      # a wobbly line of lettering across the chest
+    def f(u, v, i, x, y):
+        X, Y = round(v*6), round(u*12)
+        if (X, Y) in ((-4, 4), (-4, 5), (-3, 3), (-2, 4), (-1, 4), (0, 4), (1, 4), (2, 3), (3, 4), (-3, 5), (0, 5), (2, 5)): return hx(col)
+        if dots and (X, Y) in ((-1, 7), (0, 7), (1, 7)): return hx(dots)
+    return f
+def pocketlogo(u, v, i, x, y):
+    X, Y = round(v*6), round(u*12)
+    if (X, Y) in ((1, 3), (2, 3), (1, 4), (2, 4), (3, 4)): return hx('ff8cb8')
+    if (X, Y) in ((2, 5), (3, 5)): return hx('ffffff')
+def polo(u, v, i, x, y):
+    if u < .16 and abs(v+.12) < .5 and abs(v+.12) > .12: return hx('5c2418')
+    if u < .4 and abs(v+.12) < .07: return hx('5c2418') if int(y) % 3 else hx('e8d0b8')
+def hoodie(u, v, i, x, y):
+    if abs(v+.12) < .28*(1-u*.7): return hx('f4f6fc') if u < .3 else hx('b8d890')
+    if abs(v+.12) < .36*(1-u*.7): return hx('8c1450')
+def ruffle(u, v, i, x, y):
+    if u < .12: return hx('d8dce8') if int(x) % 2 else hx('ffffff')
+    if .12 < u < .3 and abs(v+.12) < .07: return hx('c8ccd8')
+    if .3 < u < .42 and int(x) % 2: return hx('dfe3ee')
+def soda(f, ps, out):          # a bottle of the good stuff
+    h = out['hf']; D = ramp('1c080c', '3a1016', '5c1c24', '8c3c40')
+    f.cap((h[0]+1, h[1]-6), (h[0]+1, h[1]-1), 2.5, 2.5, D); f.cap((h[0]+1, h[1]-10), (h[0]+1, h[1]-8), 1.1, 1.8, D); f.poly([(h[0]-2, h[1]-6), (h[0]+4, h[1]-6), (h[0]+4, h[1]-3), (h[0]-2, h[1]-3)], ramp('5c0c1c', '9c1c34', 'b82c44', 'f0d8c0'), tone=2)
+    f.cap((h[0]+.4, h[1]-11.5), (h[0]+1.6, h[1]-11.5), 1, 1, RED4); f.ell(h, 2.4, 2.2, SK)
+def quarterzip(u, v, i, x, y):
+    if u < .1: return hx('c4c8d4')
+    if u < .38 and abs(v+.12) < .07: return hx('4a4e5c')
+    if abs(v-(u*1.7-.75)) < .15: return hx('3c3a3c')
 def openfleece(u, v, i, x, y):
     if abs(v+.15) < .3: return ramp('5a5410', '88801c', 'b4a830', 'd8cc58')[i]
 def chain(u, v, i, x, y):
@@ -415,6 +502,10 @@ TPB = dict(TP, h=hx('d8b070'), i=hx('f4dc9c'), H=hx('a08048'), J=hx('48906c'), j
 def totb(f, ps, out): tot(f, ps, out, TOTB, TPB)
 def tot(f, ps, out, rows=TOT, pal=TP):
     h = out['hf']; f.map(rows, pal, (h[0]+1, h[1]+4)); f.cap((h[0]-5, h[1]-1), (h[0]+2, h[1]), 2.2, 2.2, SK)
+# a curly blond toddler in an olive shirt
+TOTC = '\n'.join(['..hihhihi...', '.hihhihhih..', 'hihhihhihih.', 'hhihhihhihh.', 'ihhHsssHhih.', 'hiHsslllHhi.', '.hsskssksih.', '.hSsskskps..', '..sssssns...', '..SsssmsS...', '...SssssS...', '..JJJJJJJ...', '.JJjJJJjJJ..', '.JJJJJJJJJ..', '..JjJJJjJ...', '..ddddddd...', '..ddd.ddd...', '..ddd.ddd...', '..ggg.ggg...', ''])
+TPC = dict(TP, h=hx('d8a860'), i=hx('f8dc94'), H=hx('a47838'), J=hx('5c6450'), j=hx('3e4638'), d=hx('3c4458'))
+def totc(f, ps, out): tot(f, ps, out, TOTC, TPC)
 
 MOMH = dict(hc='4a302a', hd='2a1a1c', hl='7a5444', eye='5a6a4a', lips='b0565c')
 SISH = dict(hc='8a5c38', hd='553620', hl='b88452', eye='4a7a8a', lips='b8585e')
@@ -431,6 +522,7 @@ N = {
  'bro2': person(head(M1, FADE, '2a1c1c', '181018', '4a3834'), BLACK, INKB, shoe=WSH, fore=SK, dtop=chain, chest=7.8, sw=4.7, leg=1.04),
  'girl': person(head(W1, TIED, 'd8a868', 'a07440', 'f4d090', eye='4a7a9a', lips='c0606a'), ramp('6a6488', '9a94b8', 'c4c0dc', 'e8e4f8'), BLACK, shoe=TAN, kid=True, leg=.68, legs=(8.2, 8.2), torso=10.2),
  'boy': person(head(M1, P.H_SHORT[0], 'c46a34', '86401c', 'e8925a', eye='4a6a8a', freck=True), WHT, TAN, shoe=BRN, dtop=gingham, dsleeve=gingham, kid=True),
+ 'blonde2': person(head(W1, PULLED, 'c8985c', '8a6034', 'e4bc7c', hj='f4d8a0', eye='5a3c28', lips='c0606a'), WHT, BLACK, shoe=WSH, sleeve=SK, fore=SK, dtop=ruffle, front=soda),
  # June
  'mom2': person(head(W2, LONGDK, old=True, **MOMH), CRM, SAGE, shoe=TAN, fore=SK, chest=8.1, waist=8, torso=15.5, sw=4.9, ra=(3.7, 2.9, 2.6), rl=(4.7, 3.8, 3)),
  'dad': person(head(M2, TOUS, '7a6250', '4c3a30', 'a08a74', hj='b8aa98', old=True), NAV, JEAN, shoe=BRN, fore=SK, chest=8.8, waist=8.6, sw=5.2, ra=(3.9, 3.1, 2.9), rl=(4.8, 3.9, 3)),
@@ -444,21 +536,28 @@ N = {
  # October
  'mdad': person(head(M2, SCOMB, brow='b8bac4', old=True, hat=BALLCAP, hatc=('262a3a', '141824', 'dfe3ea', '3a4054'), cut=6, eye='4a6a8a', **SILV), FLC, INKB, shoe=BRN, fore=FLC, dtop=jacket, chest=7.8, waist=7.2, sw=4.8, leg=1.08),
  'mmom': person(head(W2, SILVER, brow='a89c94', lips='b02838', old=True, hat=BERET, eye='4a6a9a', **SILV), PUR2, INKB, shoe=BLACK, fore=PUR2, dtop=fleece, chest=7.9, waist=7.8, sw=4.6, leg=.94),
+ # another brother, sister-in-law and toddler
+ 'mb2': person(head(M1, P.H_SHORT[0], '6a4c38', '48322a', '8c6a50', eye='4a6a8a', beard='c08a70', hat=BALLCAP, hatc=('22222c', '12121a', '22222c', 'f4f6fc')), BLACK, INKB, shoe=WSH, fore=SK, chest=7.9, sw=4.8, leg=1.04, front=totc),
+ 'mb2w': person(head(W1, FRINGE, '6e3f2a', '43251a', '9c6040', hj='b87850', eye='4a7a9a', lips='b8484e'), GRYT, JEAN, shoe=WSH, fore=GRYT, dtop=quarterzip),
  # December
+ 'mbro': person(head(M2, P.H_SHORT[0], '9a9a9e', '6a6a72', 'c4c4c8', brow='6a5a50', eye='4a6a7a', old=True, specs=True, hat=FLATCAP, hatc=('3c4a68', '222c44', '5c6c8c', 'ffffff')), ramp('4c1a10', '7c3020', 'a44830', 'cc7050'), INKB, shoe=BRN, fore=SK, dtop=polo, chest=8.6, waist=8.3, sw=5.1, ra=(3.8, 3, 2.9), rl=(4.7, 3.8, 3)),
+ 'mbrow': person(head(W2, LONGDK, '6c5a50', '43342f', 'a49a94', brow='4c3a34', eye='5a4a3a', old=True, specs=True, frame='6c1c30', lips='b0605e'), ramp('8c1450', 'c42470', 'ec4c94', 'ff8cc0'), JEAN, shoe=WSH, fore=ramp('8c1450', 'c42470', 'ec4c94', 'ff8cc0'), dtop=hoodie),
+ 'msis': person(head(W2, HAIRUP, '7a5638', '4e3422', 'a47c50', hj='bc9464', eye='5a7a8a', lips='b8585e', top=TOPKNOT), BLACK, JEAN, shoe=WSH, fore=SK, dtop=pocketlogo, chest=7.8, waist=7.7, ra=(3.5, 2.8, 2.6)),
+ 'msish': person(head(M2, P.H_SHORT[0], '4a3428', '2c1e18', '6a4c3a', beard='6a4630', eye='5a4a36', hat=BALLCAP, hatc=('2a2830', '16141c', 'f4f6fc', '3a3848')), BLACK, JEAN, shoe=BRN, fore=SK, dtop=logo('8cc8f0', 'ffffff'), chest=8.7, waist=8, sw=5.3, ra=(4, 3.2, 3), leg=1.08),
  'mdad2': person(head(M2, SCOMB, brow='b8bac4', old=True, eye='4a6a8a', **SILV), INKB, INKB, shoe=GRY2, fore=INKB, dtop=lambda u, v, i, x, y: hx('5c6478') if abs(v+.2) < .08 else GRYT[i] if u < .1 else None, chest=7.8, waist=7.2, sw=4.8, leg=1.08),
  'mmom2': person(head(W2, SILVER, brow='a89c94', lips='b02838', old=True, eye='4a6a9a', **SILV), INKB, RED4, shoe=BLACK, fore=INKB, dtop=sleigh, chest=7.9, waist=7.8, sw=4.6, leg=.94),
  'apron': person(head(W2, PONY, '5c3c2c', '38221c', '8a6048', lips='b8585e'), CRM, BLACK, shoe=WSH, fore=SK, dtop=apron, chest=7.8, waist=7.8, ra=(3.5, 2.8, 2.6)),
  'stache': person(head(M1, P.H_SHORT[0], '5a4030', '38261e', '7c5c44', beard='5a4030', stache='5a3c28', specs=True, frame='2a2630', hat=BACKCAP, hatc=('6c7078', '484c54', 'ffffff', 'ffffff')), LEGG, KHAKI, shoe=BRN, fore=SK, dtop=golf, chest=7.8, leg=1.06, front=tot),
  'capguy': person(head(M1, FADE, '2c201c', '181212', '4c3830', stache='241814', hat=BALLCAP, hatc=('f4f6fc', 'b4bccc', 'f4f6fc', '2a5ac8')), GRYT, INKB, shoe=WSH, fore=GRYT, front=totb),
  'navy': person(head(W1, LONGDK, '8a4c2e', '54291a', 'b87048', eye='5a7a8a', specs=True, frame='1c1620', lips='b0605e'), NAV, JEAN, shoe=WSH, fore=NAV, leg=1.04),
- 'blonde': person(head(W1, WAVY, 'c89c58', '8a6434', 'e8c078', hj='fce0a0', eye='4a7ab0', lips='b8484e'), FLC, BLACK, shoe=BLACK, fore=FLC, dtop=openfleece),
+ 'blonde': person(head(W1, WAVY, 'c89c58', '8a6434', 'e8c078', hj='fce0a0', eye='5a3c28', lips='b8484e'), FLC, BLACK, shoe=BLACK, fore=FLC, dtop=openfleece),
 }
 STAND = [pose(hip=(0, -28+d), hn=(-1, 16.4), hf=(3, 16), fn=(-3.4, 0), ff=(3.8, -1), lean=.4) for d in (0, .8)]
 HOLD = [pose(hip=(0, -28+d), hn=(-1, 16.4), hf=(8, 3), fn=(-3.4, 0), ff=(3.8, -1), lean=.2) for d in (0, .8)]
 UP = [pose(hip=(0, -28), hn=(-11, -12), hf=(9, -13), bn=-1, fn=(-4, 0), ff=(4, -1), lean=0), pose(hip=(0, -30), hn=(-13, -8), hf=(12, -9), bn=-1, fn=(-4, -3), ff=(4, -4), lean=0)]
 WAVE = [pose(hip=(0, -28), hn=(-11, -11), bn=-1, hf=(4, 15), fn=(-3.6, 0), ff=(4, -1), lean=.4), pose(hip=(0, -28.6), hn=(-14, -7), bn=-1, hf=(4, 15), fn=(-3.6, 0), ff=(4, -1), lean=.4)]
 HWAVE = [dict(p, hf=(8, 3)) for p in WAVE]
-STYLE = {'bro': (HOLD, HWAVE), 'stache': (HOLD, HWAVE), 'capguy': (HOLD, HWAVE), 'mom': (STAND, WAVE), 'mom2': (STAND, WAVE), 'mmom': (STAND, WAVE), 'mdad': (STAND, UP), 'mdad2': (STAND, WAVE), 'mmom2': (STAND, UP)}
+STYLE = {'bro': (HOLD, HWAVE), 'stache': (HOLD, HWAVE), 'capguy': (HOLD, HWAVE), 'mb2': (HOLD, HWAVE), 'blonde2': (HOLD, HWAVE), 'mom': (STAND, WAVE), 'mom2': (STAND, WAVE), 'mmom': (STAND, WAVE), 'mdad': (STAND, UP), 'mdad2': (STAND, WAVE), 'mmom2': (STAND, UP)}
 def build():
     out = {}
     for n, sp in N.items():

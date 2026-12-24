@@ -268,11 +268,10 @@ N = {
  'steverun': person(head(FF, H_BUN, **SV), PNK, ramp('5c1038', '96205c', 'c43c80', 'e870a8'), shin=ramp('8a4a3c', 'd8946f', 'f8c6a0', 'ffe2c6'), shoe=PNK, fore=PNK, dtop=bib),
  'piper': person(head(FF, H_CURL, **PV), BLACK, LEG, shoe=BLACK, sleeve=ramp('8a4a3c', 'd8946f', 'f8c6a0', 'ffe2c6'), dtop=xvest),
  'pirate': person(head(FF, H_CURL, tri=True, **PV), BLACK, LEG, shoe=BLACK, over=pirate_skirt, dtop=xvest, fore=BRN),
- 'red': person(head(FF, H_CURL, 'd8642c', '9c3c18', 'f49050'), BLACK, BLACK, fore=BLACK),
  'joe': person(head(FM, H_SHORT, '1c1820', '100c14', '3a3444'), BLACK, JEAN),
  'dal': person(head(FF, H_BUN, 'e0b468', 'a87c3c', 'f8dc9c', glasses=True), MAR, JEAN, fore=MAR),
 }
-HELP = ('stevee', 'steverun', 'piper', 'pirate', 'red', 'joe')
+HELP = ('stevee', 'steverun', 'piper', 'pirate', 'joe', 'dal')
 def build():
     out = {}
     for n, sp in N.items():

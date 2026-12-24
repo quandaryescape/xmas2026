@@ -7,7 +7,7 @@ const SONG = { jan: 'jingle', disney: 'jingle', beach: 'jingle', c2e2: 'godrest'
 const BORE = ['DID I MENTION I RAN A MARATHON?', 'SO, 26.2 MILES. NOT KILOMETERS. MILES.', 'ANYWAY, BY MILE 18 MY KNEES...', 'WANT TO SEE MY MARATHON SPLITS?', 'IT WAS A MARATHON. IN NIAGARA FALLS.', "I DON'T LIKE TO BRAG, BUT: MARATHON."];
 const BOSS = [['HO. HO. HO.', '2026 BELONGS TO DOOM CLAUS!'], ['YOUR MEMORIES ARE', 'ON MY NAUGHTY LIST!'], ['ENOUGH! KNEEL', 'BEFORE THE CLAUS!']];
 const TIPS = { cocoa: 'HOT COCOA', pizza: 'CHICAGO DEEP DISH', greenie: 'GREENIE!', drpepper: 'DR PEPPER: SPECIAL READY', skates: 'ROLLER SKATES!', medal: 'MARATHON MEDAL: INVINCIBLE!', printer: '3D PRINTER ONLINE!', lock: 'ESCAPE ROOM! LOCKED IN!', gaunt: 'POWER GAUNTLET: BIG HITS!', bomb: 'JINGLE BOMB!' };
-const LINES = { stevee: ['WE GOT YOUR BACK!', 'NICE HIT!'], piper: ['HAVE SOME ICE CREAM!', 'GET THEM!'], steverun: ['PACE YOURSELF!', 'HYDRATE!'], pirate: ['ARRR!', 'WALK THE PLANK!'], red: ['DOWN IN FRONT!', 'GET THEM!'], joe: ['SAVE ME A BURGER!', 'NICE HIT!'] };
+const LINES = { stevee: ['WE GOT YOUR BACK!', 'NICE HIT!'], piper: ['HAVE SOME ICE CREAM!', 'GET THEM!'], steverun: ['PACE YOURSELF!', 'HYDRATE!'], pirate: ['ARRR!', 'WALK THE PLANK!'], dal: ['DOWN IN FRONT!', 'GET THEM!'], joe: ['SAVE ME A BURGER!', 'NICE HIT!'] };
 export const V = { parts: [], says: [], shake: 0, flash: 0, fcol: '#fff', month: null, card: null, tip: null, go: 0, seen: new Map(), off: new Map(), t: 0, intro: 0, me: 0, zz: 0 };
 export function resetView(me) { Object.assign(V, { parts: [], says: [], shake: 0, flash: 0, month: null, card: null, tip: null, go: 0, t: 0, intro: 470, me, stall: 0 }); V.seen.clear(); V.off.clear(); }
 const R = Math.random, clamp = (v, a, b) => v < a ? a : v > b ? b : v;

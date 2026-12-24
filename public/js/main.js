@@ -97,11 +97,11 @@ function drawHow() {
   text(`${P + 1}/4   ${T ? 'A' : 'ENTER'}: NEXT`, 128, 210, '#ffe27a', { c: 1 }); hit(0, 0, VW, VH, () => { sfx('sel'); if (++G.page > 3) { if (G.scr === 'how') go('title'); else G.how = false; } });
 }
 // ---- the album at the end: the drawn postcards with everybody in them ----
-const WHO = [[], [['mom', 'sis2', 'capguy'], ['sis', 'bro'], ['girl', 'boy', 'teen']], [['stevee', 'piper']], [], [], [['mom2', 'dad', 'blonde', 'capguy'], ['bride', 'groom']], [['matt', 'shelise'], [], ['kida', 'kidb']], [['pirate']], [], [['steverun', 'mmom', 'mdad']], [['red', 'joe', 'dal']],
-  [['mdad2', 'mmom2', 'mom2', 'dad', 'blonde'], ['sisb', 'stache', 'apron', 'capguy', 'bro2', 'navy'], ['girl', 'boy', 'teen']]], CAMX = [60, 120, 80, 110, 90, 90, 100, 90, 110, 500, 60, 150], cards = [];
+const WHO = [{}, { a: [['mb2w', 'mb2', 'sis2', 'capguy'], ['mom', 'sis', 'bro']], k: ['girl', 'boy', 'teen'] }, { a: [['stevee', 'piper']] }, {}, {}, { a: [['mom2', 'dad', 'blonde2', 'sis2', 'capguy'], ['bride', 'groom']] }, { a: [['matt', 'shelise']], k: ['kida', 'kidb'] }, { a: [['pirate']] }, {}, { a: [['steverun', 'mmom', 'mdad']] }, { a: [['joe', 'dal']] },
+  { a: [['mbro', 'mbrow', 'msis', 'msish'], ['mdad2', 'mmom2', 'mom2', 'dad', 'blonde'], ['sisb', 'stache', 'apron', 'capguy', 'bro2', 'navy']], k: ['girl', 'boy', 'teen'] }], CAMX = [60, 120, 80, 110, 90, 90, 100, 90, 110, 500, 60, 150], cards = [];
 function postcard(m) {
-  if (cards[m]) return cards[m]; const c = canvas(VW, VH), g = c.getContext('2d'); g.imageSmoothingEnabled = false; const n = m === 5 ? 'wedding' : MSCENE[m]; scene(n, CAMX[m], 0, VW, g); const [back = [], mid = [], kids = []] = WHO[m], W = [];      // adults in one or two rows, kids between the heroes
-  back.forEach((k, i) => W.push([k, 128 + (i - (back.length - 1) / 2) * 34, mid.length ? 148 : 166])); mid.forEach((k, i) => W.push([k, 128 + (i - (mid.length - 1) / 2) * (mid.length > 4 ? 30 : 34), 166])); kids.forEach((k, i) => W.push([k, [106, 156, 212][i], 188]));
+  if (cards[m]) return cards[m]; const c = canvas(VW, VH), g = c.getContext('2d'); g.imageSmoothingEnabled = false; const n = m === 5 ? 'wedding' : MSCENE[m]; scene(n, CAMX[m], 0, VW, g); const { a: rows = [], k: kids = [] } = WHO[m], W = [];      // adults in rows, kids between the heroes
+  rows.forEach((r, j) => r.forEach((k, i) => W.push([k, 128 + (i - (r.length - 1) / 2) * (r.length > 5 ? 31 : 34), 166 - (rows.length - 1 - j) * 20]))); kids.forEach((k, i) => W.push([k, [106, 156, 212][i], 188]));
   const sh = (x, y, r) => { g.fillStyle = 'rgba(10,8,30,.28)'; g.fillRect(x - r, y - 1, r * 2, 3); }; W.forEach(([k, x, y]) => { sh(x, y, 10); spr(k + '.cheer.0', x, y, x > 128 ? -1 : 1, '', 1, g); }); [[0, 84], [1, 128], [2, 182]].forEach(([q, x]) => { sh(x, 200, q === 2 ? 20 : 11); spr(CH[q] + (G.ss && q === G.me ? 'S' : '') + '.win.' + (m % 2), x, 200, q === 2 ? -1 : 1, '', 1, g); }); return cards[m] = c;
 }
 function drawEnd() {
