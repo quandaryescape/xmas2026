@@ -62,7 +62,7 @@ function aura(x, y, dog) {
 }
 function pose(p) {
   const s = p.s, f = (n, r) => Math.floor(s / r) % n; switch (p.st) {
-    case 'idle': return 'idle.' + (Math.floor((V.t + p.c * 9) / 14) % 4); case 'walk': return 'walk.' + (p.sk ? [1, 1, 5, 5][f(4, 9)] : f(8, p.c === 2 ? 4 : 5)); case 'p1': case 'p2': return p.st + '.' + (s < 3 ? 0 : s < 10 ? 1 : 2); case 'up': return 'up.' + (s < 5 ? 0 : s < 9 ? 1 : s < 19 ? 2 : 3); case 'kick': return 'kick.' + (s < 5 ? 0 : s < 8 ? 1 : s < 18 ? 2 : 3);
+    case 'idle': return 'idle.' + (Math.floor((V.t + p.c * 9) / 14) % 4); case 'walk': return 'walk.' + (p.sk ? [1, 1, 5, 5][f(4, 9)] : f(8, p.c === 2 ? 7 : 5)); case 'p1': case 'p2': return p.st + '.' + (s < 3 ? 0 : s < 10 ? 1 : 2); case 'up': return 'up.' + (s < 5 ? 0 : s < 9 ? 1 : s < 19 ? 2 : 3); case 'kick': return 'kick.' + (s < 5 ? 0 : s < 8 ? 1 : s < 18 ? 2 : 3);
     case 'jump': return 'jump.' + (p.vz > 0 ? 0 : 1); case 'jk': return 'jk.0'; case 'hurt': return 'hurt.' + (s < 8 ? 0 : 1); case 'fall': return 'fall.0'; case 'down': case 'ko': return 'down.0'; case 'getup': return 'getup.0'; case 'win': return 'win.' + f(2, 18);
     case 'sp': return p.c === 2 ? s < 22 ? 'sp.' + f(3, 5) : 'run.' + f(6, 3) : p.c === 1 ? 'sp.' + (s < 14 ? 0 : s < 40 ? 1 : 2) : 'sp.' + f(3, 14);
   } return 'idle.0';

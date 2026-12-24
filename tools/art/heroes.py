@@ -350,7 +350,7 @@ def dog_poses():
             a = 2*math.pi*i/n; o = lambda p: (st*math.cos(p), -max(0, math.sin(p))*lf)
             out.append(dp(by=-.8*abs(math.sin(a)), legs=(o(-a+ph[0]), o(-a+ph[1]), o(-a+ph[2]), o(-a+ph[3])), tail=(-9, 8+2*math.sin(a)), **k))
         return out
-    A['walk'] = gait(8, 7, 5, (0, math.pi, math.pi*.5, math.pi*1.5), neck=(10, -9))
+    A['walk'] = gait(8, 10, 5, (0, math.pi, math.pi*.5, math.pi*1.5), neck=(10, -9))
     run = []
     for i in range(6):   # double-suspension gallop: stretch, land, tuck
         a = 2*math.pi*i/6; c = math.cos(a); s = math.sin(a)

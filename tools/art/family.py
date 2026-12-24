@@ -328,6 +328,30 @@ BALLCAP = """
 ...CCCCCCCCCCCCCCCCCCCCC
 ...........CCCCCCCCCCCCC
 """
+BALD = """
+........................
+........................
+.........sssssss........
+.......ssslllllsss......
+......sslllllllllsss....
+.....sssllllllllllsss...
+.....Ssslllllllllllss...
+....SssssllllllllllssS..
+....SssssslllllllllssS..
+....SSsssssllllllllssS..
+....SSS.................
+....SS..................
+"""
+CAMOCAP = """
+.......cooocccoo........
+.....ccoocccccoocc......
+....occc#cccccccoo......
+...oocc##c#cocccccc.....
+...ccco##c##occcoocc....
+...cooocc#c#cccccoooc...
+...CCCCCCCCCCCCCCCCCCCCC
+...........CCCCCCCCCCCCC
+"""
 BACKCAP = """
 .......ccccccccc........
 .....cccCcccccccccc.....
@@ -462,6 +486,10 @@ def quarterzip(u, v, i, x, y):
     if u < .1: return hx('c4c8d4')
     if u < .38 and abs(v+.12) < .07: return hx('4a4e5c')
     if abs(v-(u*1.7-.75)) < .15: return hx('3c3a3c')
+def tourtee(u, v, i, x, y):      # black tee, faded print, sunglasses on the collar
+    X, Y = round(v*6), round(u*12)
+    if Y in (2, 3) and X in (-1, 0): return hx('5a6a8c') if Y == 2 else hx('0c0c14')
+    if 5 <= Y <= 9 and -4 <= X <= 3: return hx('8a7c94') if Y < 7 else hx('6a5c64') if (X+Y) % 3 else hx('b0a0a8')
 def openfleece(u, v, i, x, y):
     if abs(v+.15) < .3: return ramp('5a5410', '88801c', 'b4a830', 'd8cc58')[i]
 def chain(u, v, i, x, y):
@@ -497,15 +525,15 @@ TOT = """
 """
 TP = {'h': hx('dcb476'), 'H': hx('a8824c'), 'i': hx('f8dc9c'), 'l': hx('ffe4cc'), 's': hx('f8caa8'), 'S': hx('d8987c'), 'k': hx('2a1a20'), 'p': hx('f0aa94'), 'n': hx('d8987c'), 'm': hx('b86a68'), 'w': hx('f4f6fc'), 'J': hx('8cb4c8'), 'j': hx('5c88a4'), 'g': hx('e4e6ee')}
 # and the two year old boy: short blond hair, green shirt
-TOTB = '\n'.join(['', '...hhhhhh...', '..hihhihhh..', '..hhhhhhhh..', '..HsssssshH.', '..sslllsss..', '.sskssskss..', '.sSsskssps..', '..sssssns...', '..SsssmsS...', '...SssssS...', '..JJJJJJJ...', '.JJjJJJjJJ..', '.sJJJJJJJss.', '..JJjJJjJ...', '..ddddddd...', '..ddd.ddd...', '..sss.sss...', '..ggg.ggg...', ''])
+TOTB = '\n'.join(['', '...hhhhhh...', '..hihhihhh..', '..hhhhhhhh..', '..HsssssshH.', '..sslllsss..', '.sskssskss..', '.sSkssskps..', '..sssssns...', '..SsssmsS...', '...SssssS...', '..JJJJJJJ...', '.JJjJJJjJJ..', '.sJJJJJJJss.', '..JJjJJjJ...', '..ddddddd...', '..ddd.ddd...', '..sss.sss...', '..ggg.ggg...', ''])
 TPB = dict(TP, h=hx('d8b070'), i=hx('f4dc9c'), H=hx('a08048'), J=hx('48906c'), j=hx('2f6a4c'), d=hx('3c4458'))
 def totb(f, ps, out): tot(f, ps, out, TOTB, TPB)
-def tot(f, ps, out, rows=TOT, pal=TP):
-    h = out['hf']; f.map(rows, pal, (h[0]+1, h[1]+4)); f.cap((h[0]-5, h[1]-1), (h[0]+2, h[1]), 2.2, 2.2, SK)
-# a curly blond toddler in an olive shirt
-TOTC = '\n'.join(['..hihhihi...', '.hihhihhih..', 'hihhihhihih.', 'hhihhihhihh.', 'ihhHsssHhih.', 'hiHsslllHhi.', '.hsskssksih.', '.hSsskskps..', '..sssssns...', '..SsssmsS...', '...SssssS...', '..JJJJJJJ...', '.JJjJJJjJJ..', '.JJJJJJJJJ..', '..JjJJJjJ...', '..ddddddd...', '..ddd.ddd...', '..ddd.ddd...', '..ggg.ggg...', ''])
-TPC = dict(TP, h=hx('d8a860'), i=hx('f8dc94'), H=hx('a47838'), J=hx('5c6450'), j=hx('3e4638'), d=hx('3c4458'))
-def totc(f, ps, out): tot(f, ps, out, TOTC, TPC)
+def tot(f, ps, out, rows=TOT, pal=TP, dx=0):
+    h = out['hf']; f.map(rows, pal, (h[0]+1+dx, h[1]+4)); f.cap((h[0]-5, h[1]-1), (h[0]+2, h[1]), 2.2, 2.2, SK)
+# a toddler with a big mop of curls, navy shirt and jeans
+TOTC = '\n'.join(['...hiih.hih...', '..hihhhihhih..', '.hihHhihHhihh.', 'hihhihhhihhHih', 'hHihhhihhHhhih', 'ihhHhssshHhihh', 'hihHsslllsHhhi', 'hHhsskssksHih.', '.hhSsksskpH...', '.Hh.sssssns...', '....SsssmsS...', '.....SssssS...', '...JJJJJJJ....', '..JJjJJJjJJ...', '..JJJJJJJJJ...', '...JjJJJjJ....', '...ddddddd....', '...ddd.ddd....', '...ddd.ddd....', '...ggg.ggg....', ''])
+TPC = dict(TP, h=hx('cda468'), i=hx('f6e0a8'), H=hx('94703c'), J=hx('2c4478'), j=hx('1c2e58'), d=hx('5478a8'))
+def totc(f, ps, out): tot(f, ps, out, TOTC, TPC, 3)
 
 MOMH = dict(hc='4a302a', hd='2a1a1c', hl='7a5444', eye='5a6a4a', lips='b0565c')
 SISH = dict(hc='8a5c38', hd='553620', hl='b88452', eye='4a7a8a', lips='b8585e')
@@ -537,13 +565,13 @@ N = {
  'mdad': person(head(M2, SCOMB, brow='b8bac4', old=True, hat=BALLCAP, hatc=('262a3a', '141824', 'dfe3ea', '3a4054'), cut=6, eye='4a6a8a', **SILV), FLC, INKB, shoe=BRN, fore=FLC, dtop=jacket, chest=7.8, waist=7.2, sw=4.8, leg=1.08),
  'mmom': person(head(W2, SILVER, brow='a89c94', lips='b02838', old=True, hat=BERET, eye='4a6a9a', **SILV), PUR2, INKB, shoe=BLACK, fore=PUR2, dtop=fleece, chest=7.9, waist=7.8, sw=4.6, leg=.94),
  # another brother, sister-in-law and toddler
- 'mb2': person(head(M1, P.H_SHORT[0], '6a4c38', '48322a', '8c6a50', eye='4a6a8a', beard='c08a70', hat=BALLCAP, hatc=('22222c', '12121a', '22222c', 'f4f6fc')), BLACK, INKB, shoe=WSH, fore=SK, chest=7.9, sw=4.8, leg=1.04, front=totc),
+ 'mb2': person(head(M1, P.H_SHORT[0], '8a7460', '64503f', 'b09a84', eye='4a7aa8', beard='c8a088', old=True, hat=CAMOCAP, hatc=('5c5444', '8c867c', '3c3a2e', 'ffffff')), BLACK, JEAN, dtop=tourtee, shoe=WSH, fore=SK, chest=7.9, sw=4.8, leg=1.04, front=totc),
  'mb2w': person(head(W1, FRINGE, '6e3f2a', '43251a', '9c6040', hj='b87850', eye='4a7a9a', lips='b8484e'), GRYT, JEAN, shoe=WSH, fore=GRYT, dtop=quarterzip),
  # December
  'mbro': person(head(M2, P.H_SHORT[0], '9a9a9e', '6a6a72', 'c4c4c8', brow='6a5a50', eye='4a6a7a', old=True, specs=True, hat=FLATCAP, hatc=('3c4a68', '222c44', '5c6c8c', 'ffffff')), ramp('4c1a10', '7c3020', 'a44830', 'cc7050'), INKB, shoe=BRN, fore=SK, dtop=polo, chest=8.6, waist=8.3, sw=5.1, ra=(3.8, 3, 2.9), rl=(4.7, 3.8, 3)),
  'mbrow': person(head(W2, LONGDK, '6c5a50', '43342f', 'a49a94', brow='4c3a34', eye='5a4a3a', old=True, specs=True, frame='6c1c30', lips='b0605e'), ramp('8c1450', 'c42470', 'ec4c94', 'ff8cc0'), JEAN, shoe=WSH, fore=ramp('8c1450', 'c42470', 'ec4c94', 'ff8cc0'), dtop=hoodie),
  'msis': person(head(W2, HAIRUP, '7a5638', '4e3422', 'a47c50', hj='bc9464', eye='5a7a8a', lips='b8585e', top=TOPKNOT), BLACK, JEAN, shoe=WSH, fore=SK, dtop=pocketlogo, chest=7.8, waist=7.7, ra=(3.5, 2.8, 2.6)),
- 'msish': person(head(M2, P.H_SHORT[0], '4a3428', '2c1e18', '6a4c3a', beard='6a4630', eye='5a4a36', hat=BALLCAP, hatc=('2a2830', '16141c', 'f4f6fc', '3a3848')), BLACK, JEAN, shoe=BRN, fore=SK, dtop=logo('8cc8f0', 'ffffff'), chest=8.7, waist=8, sw=5.3, ra=(4, 3.2, 3), leg=1.08),
+ 'msish': person(head(M2, BALD, 'f4c09c', 'd29070', 'ffdcc0', beard='6a4630', brow='4a3428', eye='5a4a36'), BLACK, JEAN, shoe=BRN, fore=SK, dtop=logo('8cc8f0', 'ffffff'), chest=8.7, waist=8, sw=5.3, ra=(4, 3.2, 3), leg=1.08),
  'mdad2': person(head(M2, SCOMB, brow='b8bac4', old=True, eye='4a6a8a', **SILV), INKB, INKB, shoe=GRY2, fore=INKB, dtop=lambda u, v, i, x, y: hx('5c6478') if abs(v+.2) < .08 else GRYT[i] if u < .1 else None, chest=7.8, waist=7.2, sw=4.8, leg=1.08),
  'mmom2': person(head(W2, SILVER, brow='a89c94', lips='b02838', old=True, eye='4a6a9a', **SILV), INKB, RED4, shoe=BLACK, fore=INKB, dtop=sleigh, chest=7.9, waist=7.8, sw=4.6, leg=.94),
  'apron': person(head(W2, PONY, '5c3c2c', '38221c', '8a6048', lips='b8585e'), CRM, BLACK, shoe=WSH, fore=SK, dtop=apron, chest=7.8, waist=7.8, ra=(3.5, 2.8, 2.6)),
