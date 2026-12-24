@@ -1,0 +1,24 @@
+// Starts the real server, joins three phones with lag, plays, drops one, rejoins, and checks everybody agrees.
+import { spawn } from 'node:child_process'; import assert from 'node:assert'; import WebSocket from 'ws'; import { step, B } from '../public/js/sim.js';
+const PORT = 3911, srv = spawn(process.execPath, ['server.js'], { env: { ...process.env, PORT, NODE_ENV: 'production' }, stdio: ['ignore', 'pipe', 'inherit'] }); await new Promise(r => srv.stdout.once('data', r));
+const wait = ms => new Promise(r => setTimeout(r, ms)), LAG = 60;
+class Phone {
+  constructor() { this.m = {}; this.seq = 0; this.pend = []; this.err = []; this.bytes = 0; this.snaps = 0; this.fix = []; }
+  async open() { this.ws = new WebSocket(`ws://localhost:${PORT}/ws`); this.ws.on('message', d => { this.bytes += d.length; setTimeout(() => this.on(JSON.parse(d)), LAG); }); await new Promise(r => this.ws.once('open', r)); return this; }
+  send(m) { const s = JSON.stringify(m); setTimeout(() => this.ws.readyState === 1 && this.ws.send(s), LAG); }
+  on(m) { this.m[m.t] = m; if (m.t === 'err') this.err.push(m.m); if (m.t === 'room') { this.room = m; if (m.st === 'lobby') this.sim = null; } if (m.t === 's') { this.snaps++; const g = m.g, old = this.sim, me = this.room.you; this.pend = this.pend.filter(q => q[0] > m.a); for (const [, b] of this.pend) { const i = g.pl.map(p => p.b); i[me] = b; step(g, i); } if (old && Math.abs(old.t - g.t) < 8) this.fix.push(Math.abs(old.pl[me].x - g.pl[me].x)); this.sim = g; } }
+  play(ms, f) { let n = 0, out = []; return new Promise(r => { const t0 = performance.now(); const iv = setInterval(() => { while (n < (performance.now() - t0) / (1000 / 60)) { n++; const b = f(n, this.sim); this.seq++; this.pend.push([this.seq, b]); out.push(b); if (out.length === 3) { this.send({ t: 'i', s: this.seq - 2, b: out }); out = []; } if (this.sim) { const i = this.sim.pl.map(p => p.b); i[this.room.you] = b; step(this.sim, i); } } if (performance.now() - t0 > ms) { clearInterval(iv); r(); } }, 8); }); }
+}
+try {
+  const [a, b, c, d] = await Promise.all([1, 2, 3, 4].map(() => new Phone().open())); a.send({ t: 'create' }); await wait(300); const code = a.room.code; assert.match(code, /^[A-Z]{4}$/); assert.equal(a.room.host, true);
+  b.send({ t: 'join', code: code.toLowerCase() }); await wait(200); assert.notEqual(b.room.you, a.room.you); b.send({ t: 'pick', c: 2 }); await wait(200); assert.equal(b.room.you, 2); b.send({ t: 'pick', c: a.room.you }); await wait(200); assert.equal(b.room.you, 2, 'cannot take a taken hero');
+  b.send({ t: 'start' }); await wait(200); assert.equal(b.room.st, 'lobby', 'only the host starts'); d.send({ t: 'list' }); await wait(200); assert.equal(d.m.list.r[0].c, code);
+  b.send({ t: 'ss', on: true }); a.send({ t: 'start' }); await wait(300); assert.equal(a.room.st, 'play'); assert.deepEqual(a.sim.pl.map(p => p.h), [1, 0, 1]); assert.equal(a.sim.pl[2].ss, 1);
+  await Promise.all([a.play(4000, n => n % 60 < 40 ? B.R : n % 12 < 3 ? B.A : 0), b.play(4000, n => n % 50 < 38 ? B.R | (n % 100 < 40 ? B.D : 0) : B.J)]); await wait(250);
+  assert(a.sim.pl[0].x > 120, 'moved'); assert(Math.abs(a.sim.pl[2].x - b.sim.pl[2].x) < 12, 'both see the same dog'); const f = [...a.fix].sort((x, y) => x - y); console.log(`corrections: median ${f[f.length >> 1].toFixed(2)}px, 95% ${f[f.length * .95 | 0].toFixed(2)}px, snapshots ${a.snaps}, ${(a.bytes / 4000).toFixed(0)} KB/s before compression`); assert(f[f.length >> 1] < 1.5);
+  c.send({ t: 'join', code }); await wait(300); assert.equal(c.room.you, 1); assert.equal(c.room.st, 'play'); assert.equal(c.sim.pl[1].h, 1, 'drop-in replaces the CPU'); d.send({ t: 'join', code }); await wait(300); assert(d.err.some(e => /full/.test(e)));
+  const tok = b.room.token; b.ws.terminate(); await wait(300); assert.equal(a.sim.pl[2].h, 0, 'CPU takes over'); const b2 = await new Phone().open(); b2.send({ t: 'join', code, token: tok }); await wait(300); assert.equal(b2.room.you, 2, 'rejoins as the same hero'); assert.equal(a.sim.pl[2].h, 1);
+  a.ws.close(); await wait(300); assert.equal(c.room.host || b2.room.host, true, 'host passes on');
+  d.ws.send('not json'); d.ws.send('{"t":"constructor"}'); d.ws.send('[]'); d.ws.send('{"t":"i","b":{}}'); d.send({ t: 'join', code: 'ZZZZ' }); await wait(300); assert(d.err.some(e => /find/.test(e))); d.ws.send('x'.repeat(5000)); await wait(200); assert.equal(d.ws.readyState, 3, 'oversized message closes the socket');
+  const bad = new WebSocket(`ws://localhost:${PORT}/ws`, { origin: 'https://evil.example' }); await new Promise(r => bad.once('error', r)); const h = await (await fetch(`http://localhost:${PORT}/healthz`)).json(); assert.equal(h.ok, true); assert.equal((await fetch(`http://localhost:${PORT}/..%2fserver.js`)).status, 404); console.log('online ok', h);
+} catch (e) { console.error(e); process.exitCode = 1; } finally { srv.kill(); setTimeout(() => process.exit(), 100); }

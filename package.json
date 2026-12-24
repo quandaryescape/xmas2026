@@ -1,0 +1,11 @@
+{
+  "name": "xmas2026",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Rhett, Mary & Chelina's 2026 Christmas card: a SNES-style co-op beat 'em up",
+  "type": "module",
+  "main": "server.js",
+  "scripts": { "start": "node server.js", "dev": "node --watch server.js", "test": "node test/sim.js && node test/online.js", "art": "python tools/art/build.py" },
+  "engines": { "node": ">=20" },
+  "dependencies": { "ws": "^8.18.0" }
+}
