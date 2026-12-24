@@ -332,7 +332,7 @@ def croatia(F, M, G, r):
     x = 300; G.r(x-62, FY-78, 124, 82, 'f0d8a8'); G.r(x+50, FY-78, 12, 82, 'd0b088'); G.r(x-64, FY-81, 128, 4, 'c86848'); G.r(x-50, FY-44, 34, 34, '5a3c34'); G.r(x-47, FY-41, 28, 28, 'ffd890'); arch(G, x+16, FY+3, 22, 42, '6c4434'); [G.r(x-56+k*7, FY-56, 7, 12, ['2c9048', 'ffffff', 'd83c40'][k % 3]) for k in range(8)]; [G.e(x-52.5+k*7, FY-44, 3.4, 3, ['2c9048', 'ffffff', 'd83c40'][k % 3]) for k in range(8)]; G.t(x-2, FY-73, 'PIZZERIA', 'c03030', 1, None, True); G.e(x-38, FY-20, 7, 3, 'e8a848'); G.e(x-24, FY-20, 5, 3, 'e8a848')
     flag(G, x+56, FY-80, 20, ['2c9048', 'ffffff', 'd83c40'])
     for x, q in ((100, 'e04848'), (150, 'f8f0dc')): G.r(x, FY-44, 2, 46, 'd0c4b0'); G.p([(x-24, FY-38), (x+25, FY-38), (x+1, FY-54)], q); G.p([(x+1, FY-38), (x+25, FY-38), (x+1, FY-54)], mix(c(q), (60, 40, 80), .25)); G.e(x+1, FY-14, 14, 3, 'f8f8ff'); G.r(x-1, FY-13, 3, 16, '6c6c80'); [G.r(x+z, FY-8, 9, 11, '3c7ca8') for z in (-22, 15)]
-    sign(G, 60, FY+3, ['CROATIA', '+ ITALY'], '2858a8', 'ffffff', hi='6090e0', h=20)
+    sign(G, 60, FY+3, ['CROATIA', 'BOSNIA', '+ ITALY'], '2858a8', 'ffffff', hi='6090e0', h=20)
 
 @scene('kotor', 380)
 def kotor(F, M, G, r):
