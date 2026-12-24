@@ -334,13 +334,14 @@ BALD = """
 .........sssssss........
 .......ssslllllsss......
 ......sslllllllllsss....
-.....sssllllllllllsss...
-.....Ssslllllllllllss...
-....SssssllllllllllssS..
-....SssssslllllllllssS..
-....SSsssssllllllllssS..
-....SSS.................
-....SS..................
+.....Gsslllllllllllss...
+.....GGsslllllllllssG...
+....GGGGslllllllllllsG..
+....GGGGsslllllllllssG..
+....GGGGSsssllllllllsG..
+....GGGG................
+....GGG.................
+....G...................
 """
 CAMOCAP = """
 .......cooocccoo........
@@ -458,12 +459,11 @@ def dino(u, v, i, x, y):
 def gingham(u, v, i, x, y):
     a, b = int(x+60) % 4 < 2, int(y+60) % 4 < 2
     return hx('22202c') if a and b else hx('8c90a0') if a or b else None
-def logo(col, dots=None):      # a wobbly line of lettering across the chest
-    def f(u, v, i, x, y):
-        X, Y = round(v*6), round(u*12)
-        if (X, Y) in ((-4, 4), (-4, 5), (-3, 3), (-2, 4), (-1, 4), (0, 4), (1, 4), (2, 3), (3, 4), (-3, 5), (0, 5), (2, 5)): return hx(col)
-        if dots and (X, Y) in ((-1, 7), (0, 7), (1, 7)): return hx(dots)
-    return f
+def tie(u, v, i, x, y):          # white shirt, open collar points, striped tie
+    c = abs(v-.05)
+    if c < .14+u*.06: return hx('8cb8dc') if int(x+y) % 4 == 0 else hx('181a28')
+    if u < .16 and c < .5: return hx('ffffff')
+    if u < .22 and c < .46: return hx('b4bccc')
 def pocketlogo(u, v, i, x, y):
     X, Y = round(v*6), round(u*12)
     if (X, Y) in ((1, 3), (2, 3), (1, 4), (2, 4), (3, 4)): return hx('ff8cb8')
@@ -571,7 +571,7 @@ N = {
  'mbro': person(head(M2, P.H_SHORT[0], '9a9a9e', '6a6a72', 'c4c4c8', brow='6a5a50', eye='4a6a7a', old=True, specs=True, hat=FLATCAP, hatc=('3c4a68', '222c44', '5c6c8c', 'ffffff')), ramp('4c1a10', '7c3020', 'a44830', 'cc7050'), INKB, shoe=BRN, fore=SK, dtop=polo, chest=8.6, waist=8.3, sw=5.1, ra=(3.8, 3, 2.9), rl=(4.7, 3.8, 3)),
  'mbrow': person(head(W2, LONGDK, '6c5a50', '43342f', 'a49a94', brow='4c3a34', eye='5a4a3a', old=True, specs=True, frame='6c1c30', lips='b0605e'), ramp('8c1450', 'c42470', 'ec4c94', 'ff8cc0'), JEAN, shoe=WSH, fore=ramp('8c1450', 'c42470', 'ec4c94', 'ff8cc0'), dtop=hoodie),
  'msis': person(head(W2, HAIRUP, '7a5638', '4e3422', 'a47c50', hj='bc9464', eye='5a7a8a', lips='b8585e', top=TOPKNOT), BLACK, JEAN, shoe=WSH, fore=SK, dtop=pocketlogo, chest=7.8, waist=7.7, ra=(3.5, 2.8, 2.6)),
- 'msish': person(head(M2, BALD, 'f4c09c', 'd29070', 'ffdcc0', beard='6a4630', brow='4a3428', eye='5a4a36'), BLACK, JEAN, shoe=BRN, fore=SK, dtop=logo('8cc8f0', 'ffffff'), chest=8.7, waist=8, sw=5.3, ra=(4, 3.2, 3), leg=1.08),
+ 'msish': person(head(M2, BALD, '4a382e', '3a2a22', '6a5444', beard='9a6e58', brow='3a2a22', eye='4a3a30'), WHT, INKB, shoe=BLACK, fore=SK, dtop=tie, chest=8.7, waist=8, sw=5.3, ra=(4, 3.2, 3), leg=1.08),
  'mdad2': person(head(M2, SCOMB, brow='b8bac4', old=True, eye='4a6a8a', **SILV), INKB, INKB, shoe=GRY2, fore=INKB, dtop=lambda u, v, i, x, y: hx('5c6478') if abs(v+.2) < .08 else GRYT[i] if u < .1 else None, chest=7.8, waist=7.2, sw=4.8, leg=1.08),
  'mmom2': person(head(W2, SILVER, brow='a89c94', lips='b02838', old=True, eye='4a6a9a', **SILV), INKB, RED4, shoe=BLACK, fore=INKB, dtop=sleigh, chest=7.9, waist=7.8, sw=4.6, leg=.94),
  'apron': person(head(W2, PONY, '5c3c2c', '38221c', '8a6048', lips='b8585e'), CRM, BLACK, shoe=WSH, fore=SK, dtop=apron, chest=7.8, waist=7.8, ra=(3.5, 2.8, 2.6)),
