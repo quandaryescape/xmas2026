@@ -6,6 +6,7 @@ const meta = JSON.parse(fs.readFileSync(new URL('../public/assets/meta.json', im
 for (const s of SCENES) assert.equal(meta.scenes[s.n][0], s.w, 'scene width ' + s.n);
 for (const k in FOE) for (const f of k === 'boss' ? ['idle.0', 'slam.0', 'fly.3'] : ['walk.3', 'wind.0', 'atk.0', 'hurt.0', 'down.0']) assert(meta.sprites[`${k}.${f}`], `sprite ${k}.${f}`);
 for (const s of SCENES) { for (const [w] of s.cam) for (const f of ['idle.1', 'cheer.1']) assert(meta.sprites[`${w}.${f}`], `sprite ${w}.${f}`); for (const w of s.h) for (const f of ['idle.1', 'cheer.1', 'throw.1', 'walk.3']) assert(meta.sprites[`${w}.${f}`], `sprite ${w}.${f}`); }
+for (const w of ['rhett.idle.0', 'mary.walk.3', 'chelina.run.2', 'chelina.win.1', 'mom.idle.1', 'capguy.cheer.0']) assert(meta.hats[w] && meta.sprites['fx.ears.' + meta.hats[w][2]], 'ears for ' + w);
 for (const k of ['drpepper', 'cocoa', 'pizza', 'greenie']) assert(meta.sprites[`item.${k}.0`], k);
 function play(seed, humans, skill, easy) {
   const s = newGame(seed, humans, easy); let kos = 0, big = 0, sec = {}, ouch = 0;

@@ -20,7 +20,7 @@ class Fig:
         self.grp = np.full((h, w), -1); self.lo = np.zeros((h, w, 3), int)
         ys, xs = np.mgrid[0:h, 0:w]
         self.X = xs + .5 - ox; self.Y = ys + .5 - oy
-        self.g = 0
+        self.g = 0; self.hat = None      # hat: top of the head, for things to wear
 
     def _put(self, m, nx, ny, rmp, bias, grp, decal=None, u=None, v=None):
         nz = np.sqrt(np.clip(1 - nx**2 - ny**2, 0, 1))
@@ -91,6 +91,11 @@ class Fig:
                     self.lo[Y, X] = [int(c*.5) for c in pal[ch]]
         return grp
 
+    def top(self, rows, at):
+        """Remember where the crown of an ASCII head is."""
+        rows = rows.strip('\n').split('\n') if isinstance(rows, str) else rows; t = next(j for j, q in enumerate(rows) if q.strip('. ')); q = rows[min(len(rows)-1, t+4)]
+        self.hat = (int(round(at[0]-max(map(len, rows))/2))+(len(q)-len(q.lstrip('. '))+len(q.rstrip('. ')))//2, int(round(at[1]-len(rows)))+t)
+
     def dot(self, x, y, c, only=True):
         X, Y = int(round(x+self.ox)), int(round(y+self.oy))
         if 0 <= X < self.w and 0 <= Y < self.h and (self.a[Y, X] or not only):
@@ -110,6 +115,7 @@ class Fig:
         im = np.dstack([np.clip(rgb, 0, 255), a*255]).astype('uint8')
         im = Image.fromarray(im, 'RGBA')
         if rot: im = im.rotate(rot, Image.NEAREST, center=(self.ox, self.oy-20))
+        im.hat = None if rot else self.hat
         return im
 
 def ik(root, tgt, l1, l2, bend):

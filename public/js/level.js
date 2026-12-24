@@ -4,8 +4,8 @@ export const MSUB = ['NO KINGS RALLY', 'DISNEYLAND + THE BEACH', 'C2E2', 'ISTANB
 // scene, month, width, fights [camera offset, waves], items [kind, x, y], helpers, cameos [who, x, steps forward], cameo label [text, x]
 const RAW = [
   ['jan', 0, 800, [[40, ['crown*2', 'crown*2,elf*1']], [440, ['elf*3', 'crown*2,elf*1']]], [['cocoa', 330, 182], ['gaunt', 390, 170]], [], [], []],
-  ['disney', 1, 440, [[120, ['churro*3', 'churro*2,elf*1']]], [['skates', 60, 180]], [], [['mom', 262], ['sis', 292], ['bro', 318], ['sis2', 362], ['capguy', 388], ['girl', 276, 3], ['boy', 305, 3], ['teen', 344, 3]], [["RHETT'S FAMILY", 336]]],
-  ['beach', 1, 420, [[110, ['gull*3', 'churro*2,gull*2']]], [['pizza', 392, 184]], [], [['mb2w', 292], ['mb2', 334]], []],
+  ['disney', 1, 440, [[120, ['peanut*3', 'peanut*2,elf*1']]], [['skates', 60, 180]], [], [['mom', 262], ['sis', 292], ['bro', 318], ['sis2', 362], ['capguy', 388], ['girl', 276, 3], ['boy', 305, 3], ['teen', 344, 3]], [["RHETT'S FAMILY", 336]]],
+  ['beach', 1, 420, [[110, ['gull*3', 'peanut*2,gull*2']]], [['pizza', 392, 184]], [], [['mb2w', 292], ['mb2', 334]], []],
   ['c2e2', 2, 800, [[60, ['boxbot*2,ninja*1', 'ninja*2']], [460, ['ninja*2,boxbot*1', 'boxbot*2,ninja*1']]], [['printer', 356, 176], ['cocoa', 730, 190]], ['stevee', 'piper'], [], []],
   ['istanbul', 3, 420, [[110, ['gull*2,elf*1', 'statue*1,elf*1']]], [['drpepper', 60, 176]], [], [], []],
   ['croatia', 3, 440, [[130, ['pizza*3', 'statue*1,pizza*2']]], [['pizza', 404, 180]], [], [], []],

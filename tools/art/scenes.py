@@ -187,25 +187,72 @@ def jan(F, M, G, r):
     for x in range(0, 800, 26): G.e(x+r.randrange(10), FY+4, 17, 3+r.randrange(3), 'ffffff')
     for x in range(0, 800, 40): G.e(x+r.randrange(30), 160+r.randrange(60), 14, 1.5, 'c8d4e8')
 
+def mouse(L, x, y, k, col, hi=None):          # the famous three circles
+    L.e(x-k*1.02, y-k*.98, k*.62, k*.62, col); L.e(x+k*1.02, y-k*.98, k*.62, k*.62, col); L.e(x, y, k, k, col)
+    if hi: L.e(x-k*.38, y-k*.4, k*.26, k*.2, hi)
+def earballoons(L, x, y0, pts):
+    for a, b, col in pts: L.l([(x, y0), (x+a, b+7)], 'dfe4f4')
+    for a, b, col in pts:
+        X, Y, k = int(x+a), int(b), 7
+        for g, q in ((1, '1c1424'), (0, col)): [L.e(X+e*k, Y-k, 4+g, 4+g, q) for e in (-1, 1)]; L.e(X, Y, k+g, k+g, q)
+        L.e(X-3, Y-3, 2, 1, 'ffffff'); L.r(X-8, Y-9, 2, 1, 'ffffff')
 @scene('disney', 440)
 def disney(F, M, G, r):
-    F.grad(0, 150, ['3c88e0', '78b8f4', 'd0ecfc']); [cloud(F, x, y, s, r=r) for x, y, s in ((40, 50, 34), (130, 36, 26), (220, 60, 36), (290, 42, 28))]
-    for x in range(-10, M.w, 20): tree(M, x, 148, 46+r.randrange(16), ['2c6c48', '3c8c54', '58ac64'], r=r)
-    cx = 150  # storybook castle
-    def tower(x, y, w, h, roof, col='f4d4dc', sh='d4a4b8', rh=26): M.r(x, y-h, w, h, col); M.r(x+w-w//3, y-h, w//3, h, sh); M.p([(x-3, y-h), (x+w+2, y-h), (x+w//2, y-h-rh)], roof); M.p([(x+w//2, y-h), (x+w+2, y-h), (x+w//2, y-h-rh)], mix(c(roof), (20, 20, 60), .3)); M.r(x+w//2, y-h-rh-7, 1, 7, 'ffd040'); M.p([(x+w//2+1, y-h-rh-7), (x+w//2+8, y-h-rh-5), (x+w//2+1, y-h-rh-3)], 'ff6080'); arch(M, x+w//2-2, y-h+16, 4, 8, '5a4070')
-    tower(cx+22, 120, 16, 58, '3868c0', rh=34); tower(cx-24, 130, 14, 48, '3868c0'); tower(cx+62, 130, 14, 44, '3868c0'); tower(cx-2, 128, 12, 46, '5088d8', rh=22); tower(cx+42, 128, 12, 40, '5088d8', rh=22)
-    M.r(cx-34, 112, 122, 36, 'e8bccc'); M.r(cx-34, 112, 122, 3, 'fce8f0'); [M.r(x, 106, 6, 7, 'e8bccc') for x in range(cx-34, cx+88, 11)]; arch(M, cx+15, 148, 24, 32, '4c3860'); arch(M, cx+19, 148, 16, 26, '2c2040')
-    for x in (cx-14, cx+60): arch(M, x, 134, 7, 12, '6c5080')
-    tent(M, 34, 148, 50, 46, '5cb0e0', 'fff4e0'); tent(M, 330, 148, 56, 50, 'f07898', 'fff4e0')
-    floor(G, FY, ['d8a8a0', 'e4bcb0', 'f0d0c0'], 'slab', 'c8948c')
-    for x in range(-6, 440, 15): G.e(x, FY-2, 11, 9, '2c7c44'); G.e(x-2, FY-5, 8, 6, '48a458')
-    for x in range(0, 440, 7): G.r(x+r.randrange(4), FY-9+r.randrange(9), 3, 3, r.choice(['ff70a0', 'ffe060', 'ffffff', 'ff9040', 'c080ff']))
+    F.grad(0, 150, ['3c88e0', '78b8f4', 'd0ecfc']); [cloud(F, x, y, s, r=r) for x, y, s in ((36, 52, 30), (118, 40, 22), (292, 46, 26))]
+    # the Matterhorn, bobsled holes and all
+    F.p([(150, 150), (172, 112), (184, 104), (198, 78), (206, 72), (217, 46), (223, 40), (229, 52), (238, 62), (244, 84), (256, 92), (268, 116), (290, 150)], '8c98b4')
+    F.p([(223, 40), (229, 52), (238, 62), (244, 84), (256, 92), (268, 116), (290, 150), (236, 150), (228, 118), (232, 96), (222, 74)], '66708e')
+    F.p([(217, 46), (223, 40), (229, 52), (238, 62), (243, 80), (235, 74), (232, 86), (225, 72), (219, 84), (212, 70), (205, 86), (200, 78), (206, 72)], 'f8fcff'); F.p([(223, 40), (229, 52), (238, 62), (243, 80), (235, 74), (232, 86), (225, 72)], 'c8d8f0')
+    for a, b in ((190, 112), (246, 108), (212, 104)): F.e(a, b, 5, 4, '3c4460'); F.l([(a-9, b+5), (a+9, b+3)], 'd8dce8')
+    F.l([(184, 104), (190, 118), (182, 132)], 'b4bed4', 2); F.l([(258, 100), (252, 120), (262, 134)], '525c78', 2)
+    for x in range(-10, F.w, 17): tree(F, x, 152, 34+r.randrange(10), ['34785c', '4a9468', '68b078'], r=r)
+    # Main Street shopfronts either side
+    def shop(x, w, h, wall, sh, trim, aw, roof, name=None):
+        t = 148-h; M.p([(x-1, t), (x+w, t), (x+w-5, t-13), (x+4, t-13)], roof); M.p([(x+w//2+3, t), (x+w, t), (x+w-5, t-13), (x+w//2+3, t-13)], mix(c(roof), (20, 20, 50), .28)); [M.r(q, t-16, 1, 3, 'ffe060') for q in range(x+5, x+w-5, 3)]; M.r(x+4, t-14, w-9, 1, 'ffe060')
+        M.r(x, t, w, h, wall); M.r(x+w-5, t, 5, h, sh); M.r(x-2, t-1, w+4, 4, trim); M.r(x-2, t+3, w+4, 1, sh); M.r(x, t+27, w, 3, trim)
+        n = max(2, w//15); g = w/n
+        for q in range(n): a = int(x+g*q+g/2-4); arch(M, a-1, t+23, 10, 18, trim); arch(M, a, t+22, 8, 15, '44608c'); M.r(a+1, t+11, 2, 6, 'a8d0f4'); M.r(a, t+15, 8, 1, trim)
+        q = 0
+        for a in range(x-2, x+w+2, 5): M.p([(a, t+31), (a+5, t+31), (a+6, t+40), (a+1, t+40)], (aw, 'fff8f0')[q % 2]); M.e(a+3, t+40, 2.5, 2, (aw, 'fff8f0')[q % 2]); q += 1
+        M.r(x+3, t+43, w-6, 30, '5c4460'); M.r(x+5, t+44, w-10, 12, 'ffe6a0')
+        if name: tw = font.width(name)+6; M.r(x+w//2-tw//2, t+22, tw, 10, '2c2440'); M.t(x+w//2, t+24, name, 'ffe9a0', center=True)
+        M.r(x+w//2, t-27, 1, 12, 'd0d4e0'); M.p([(x+w//2+1, t-27), (x+w//2+9, t-24), (x+w//2+1, t-21)], aw)
+    shop(-14, 40, 74, 'f4dca8', 'd0b078', 'ffffff', 'e04858', '6c5c84'); shop(26, 36, 62, 'a8d4c8', '7cac9c', 'ffffff', '3c8c78', '8c5c50', 'EARS')
+    shop(246, 38, 64, 'f0b8a0', 'cc8c78', 'ffffff', '4878c0', '5c6484', 'TOYS'); shop(284, 44, 78, 'b8c8ec', '8c9cc8', 'ffffff', 'e04858', '7c5470'); shop(328, 40, 66, 'f8e8b0', 'd4bc7c', 'ffffff', '9058b0', '586c84')
+    for x in (74, 88, 226, 238): tree(M, x, 150, 42+r.randrange(8), ['2c6c48', '3c8c54', '58ac64'], r=r)
+    # the pink castle
+    cx = 156; PK, PL, PD, BL, BD, GO = 'f4b8c8', 'ffdce4', 'cc8ca8', '4878cc', '30549c', 'ffd040'
+    def tower(x, w, top, rh, flagc=None, win=True, ov=3):
+        M.r(x, top, w, 150-top, PK); M.r(x, top, max(2, w//5), 150-top, PL); M.r(x+w-max(2, w//3), top, max(2, w//3), 150-top, PD); M.r(x-1, top+3, w+2, 2, PL); M.r(x-1, top+5, w+2, 1, PD)
+        m = x+w/2; M.p([(x-ov, top+1), (x+w+ov-1, top+1), (m, top-rh)], BL); M.p([(m+1, top+1), (x+w+ov-1, top+1), (m, top-rh)], BD); M.l([(x-1, top-rh*.25), (m-1, top-rh+3)], '88b0f0'); M.r(x-ov, top+1, w+2*ov, 1, GO)
+        M.r(int(m), int(top-rh-5), 1, 7, GO); M.e(m, top-rh+1, 1.4, 1.4, GO)
+        if flagc: M.p([(m+1, top-rh-6), (m+9, top-rh-4), (m+1, top-rh-1)], flagc)
+        if win: arch(M, int(m)-2, top+17, 5, 9, '5c4478'); M.r(int(m)-3, top+17, 7, 1, PL)
+    def wall(x, w, top): M.r(x, top, w, 150-top, PK); [M.r(q, top-4, 4, 5, PK) for q in range(x, x+w-2, 7)]; [M.r(q, top-4, 4, 1, PL) for q in range(x, x+w-2, 7)]; M.r(x, top+1, w, 1, PL); [M.r(x+2+(k*13+(k//5)*6) % (w-6), top+6+(k//5)*8, 5, 2, 'e4a0b4') for k in range(w//3)]
+    tower(cx+5, 15, 78, 38, 'ff5070'); tower(cx-18, 11, 88, 28); tower(cx+23, 10, 92, 26)
+    wall(cx-62, 124, 112); wall(cx-30, 62, 98); arch(M, cx-3, 114, 7, 11, '5c4478'); arch(M, cx-21, 116, 5, 9, '5c4478'); arch(M, cx+18, 116, 5, 9, '5c4478')
+    tower(cx-68, 14, 98, 30, '60b0f0'); tower(cx+56, 14, 98, 30, '60b0f0'); tower(cx-42, 11, 100, 24); tower(cx+37, 11, 100, 24)
+    arch(M, cx-12, 150, 26, 34, PL); arch(M, cx-10, 150, 22, 31, '3c2850'); [M.r(x, 122, 1, 28, '8c7050') for x in range(cx-8, cx+12, 4)]; [M.r(cx-9, y, 20, 1, '8c7050') for y in (126, 132)]
+    mouse(M, cx+1, 109, 3.4, GO)
+    # hedge, flower mouse, sign, balloons
+    floor(G, FY, ['d49c98', 'e0b4a8', 'eccabc'], 'slab', 'c08884')
+    for x in range(-6, 440, 15): G.e(x, FY-1, 11, 8, '2c7c44'); G.e(x-2, FY-4, 8, 5, '48a458')
+    for x in range(0, 440, 7): G.r(x+r.randrange(4), FY-7+r.randrange(7), 3, 3, r.choice(['ff70a0', 'ffe060', 'ffffff', 'ff9040', 'c080ff']))
     G.r(0, FY+4, 440, 3, 'fff0e0'); G.r(0, FY+7, 440, 2, 'b07c78')
-    for x in (30, 200, 370): lamp(G, x, FY+4, 78, '3c5040')
-    bunting(G, 30, 200, 62, ['ff6080', 'ffe060', '60b0f0']); bunting(G, 200, 370, 62, ['ff6080', 'ffe060', '60b0f0'])
-    for k in range(13): a = k*2.4; q = 4+k*1.1; X, Y = 262+math.cos(a)*q, 84+math.sin(a)*q; G.l([(262, FY-8), (X, Y+6)], 'e0e0f0'); G.e(X, Y, 6, 7, ['f04860', 'ffd040', '50a8f0', '60d080', 'f080d0'][k % 5]); G.e(X-2, Y-2, 1.5, 2, 'ffffff')
-    G.r(250, FY-14, 26, 16, 'f8f8ff'); G.r(250, FY-14, 26, 4, 'f04860')
-    sign(G, 110, FY+3, ['HAPPIEST', 'PLACE'], '3868c0', 'fff0a0', hi='70a0f0', h=22)
+    def bed(x, k):       # the flower-bed portrait from the front gate
+        y = FY-13; G.e(x, FY+4, 37, 44, '2c7c44'); G.e(x-1, FY+4, 35, 41, '5cb868'); G.e(x-2, FY+6, 32, 38, '74cc78'); G.im.paste(under.crop((x-60, FY+4, x+60, VH)), (x-60, FY+4))
+        for t in range(26): a = math.pi*(1.04+t/25*.92); X, Y = int(x+math.cos(a)*33), int(FY+4+math.sin(a)*39); G.r(X-1, Y-1, 3, 3, ['ff5070', 'fff4f8'][t % 2])
+        q = [(x-13, y-12, 7), (x+13, y-12, 7), (x, y, 12)]
+        for a, b, R in q: G.e(a, b, R+1, R+1, 'ffe060')
+        for a, b, R in q: G.e(a, b, R-1, R-1, '221a30')
+        for a, b, R in q:
+            for _ in range(R*R//4): t = r.random()*6.28; d = math.sqrt(r.random())*(R-2.5); G.r(int(a+math.cos(t)*d), int(b+math.sin(t)*d), 1, 1, r.choice(['6c4c98', '8c5cb0', '4c3c70']))
+    under = G.im.copy(); bed(150, 13)
+    for x in (8, 252, 412): lamp(G, x, FY+4, 84, '2c4c44')
+    sign(G, 66, FY+3, ['DISNEYLAND'], '3060b8', 'fff0a0', hi='70a0f0', h=26); mouse(G, 66, FY-50, 8.4, '1c1424'); G.r(66-32, FY-42, 64, 13, '1c1424'); G.r(66-31, FY-41, 62, 12, '3060b8'); G.r(66-31, FY-41, 62, 2, '70a0f0'); G.t(66, FY-37, 'DISNEYLAND', 'fff0a0', 1, '1c1424', True)
+    earballoons(G, 206, FY-10, [(-13, 78, 'f04860'), (4, 68, '50a8f0'), (17, 82, 'ffd040'), (-3, 90, '60d080'), (12, 98, 'f080d0')])
+    G.r(196, FY-12, 20, 15, 'f8f8ff'); G.r(196, FY-12, 20, 4, 'f04860'); mouse(G, 206, FY-3, 3, 'f04860')
+    earballoons(G, 432, FY-10, [(-13, 84, '60d080'), (-2, 70, 'f04860'), (-10, 100, 'ffd040')])
 
 @scene('beach', 420)
 def beach(F, M, G, r):

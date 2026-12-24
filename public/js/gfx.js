@@ -14,6 +14,7 @@ export async function load(cv, onProgress) {
   await Promise.all([again(q => img(BASE + 'sprites.png' + q)).then(i => { atlas = tick(i); white = tint(i, '#fff'); gold = tint(i, '#ffd54a'); blue = tint(i, '#7fd0ff'); }),
     ...names.flatMap(k => ['f', 'm', 'g'].map(l => again(q => img(`${BASE}${k}_${l}.png${q}`)).then(i => { layers[k + l] = tick(i); })))]);
 }
+export function ears(n, x, y, f = 1, a = 1, g = ctx) { const h = M.hats?.[n]; if (h) spr('fx.ears.' + h[2], Math.round(x) + (f >= 0 ? h[0] : -h[0]), Math.round(y) + h[1], f, '', a, g); }      // mouse ears for sprite n
 export function spr(name, x, y, f = 1, fx = '', a = 1, g = ctx) {
   const m = S[name]; if (!m) return; x = Math.round(x); y = Math.round(y);
   const [sx, sy, w, h, ax, ay] = m, src = fx === 'w' ? white : fx === 'g' ? gold : fx === 'b' ? blue : atlas;

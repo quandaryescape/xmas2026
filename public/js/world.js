@@ -1,6 +1,6 @@
 // Draws a simulation state: scenery, fighters, effects, HUD.
-import { ctx, spr, shadow, text, tw, wrap, box, bubble, scene, canvas, VW, VH, S } from './gfx.js';
-import { SCENES, LEN, MONTHS, sceneAt } from './level.js';
+import { ctx, spr, ears, shadow, text, tw, wrap, box, bubble, scene, canvas, VW, VH, S } from './gfx.js';
+import { SCENES, ZONES, LEN, MONTHS, sceneAt } from './level.js';
 import { CH, FOE, SST, KOT } from './sim.js';
 import { sfx, music } from './audio.js';
 const SONG = { jan: 'jingle', disney: 'jingle', beach: 'jingle', c2e2: 'godrest', istanbul: 'wences', croatia: 'wences', kotor: 'wences', sixflags: 'jingle', starved: 'jingle', halfmara: 'joy', wedding: 'joy', bean: 'deck', museum: 'deck', airshow: 'godrest', renfaire: 'godrest', michelin: 'wences', cedar: 'wences', niagara: 'joy', friends: 'jingle', dec: 'deck', boss: 'carol' };
@@ -10,6 +10,7 @@ const TIPS = { cocoa: 'HOT COCOA', pizza: 'CHICAGO DEEP DISH', greenie: 'GREENIE
 const LINES = { stevee: ['WE GOT YOUR BACK!', 'NICE HIT!'], piper: ['HAVE SOME ICE CREAM!', 'GET THEM!'], steverun: ['PACE YOURSELF!', 'HYDRATE!'], pirate: ['ARRR!', 'WALK THE PLANK!'], dal: ['DOWN IN FRONT!', 'GET THEM!'], joe: ['SAVE ME A BURGER!', 'NICE HIT!'] };
 export const V = { parts: [], says: [], shake: 0, flash: 0, fcol: '#fff', month: null, card: null, tip: null, go: 0, seen: new Map(), off: new Map(), gait: [], t: 0, intro: 0, me: 0, zz: 0 };
 export function resetView(me) { Object.assign(V, { parts: [], says: [], shake: 0, flash: 0, month: null, card: null, tip: null, go: 0, gait: [], t: 0, intro: 470, me, stall: 0 }); V.seen.clear(); V.off.clear(); }
+const PARK = SCENES.find(q => q.n === 'disney'), atPark = x => x >= PARK.x && x < PARK.x + PARK.w;      // where everybody wears mouse ears
 const R = Math.random, clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 function spark(x, y, n, cols, sp = 2, life = 18, g = .12, size = 2) { for (let i = 0; i < n && V.parts.length < 260; i++) { const a = R() * 6.283, v = sp * (.4 + R() * .8); V.parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - .6, l: life * (.6 + R() * .6), m: life, c: cols[i % cols.length], g, s: size }); } }
 const say = (id, lines, t = 100) => { V.says = V.says.filter(q => q.id !== id); V.says.push({ id, lines, t }); };
@@ -38,7 +39,7 @@ export function events(s) {
       case 'ko': say(e.e, e.e === 3 ? ['*WHIMPER*'] : ['OOF...'], 60); if (mine) { sfx('no'); V.shake = 9; V.flash = 8; V.fcol = '#ff5d6c'; if (navigator.userActivation?.hasBeenActive) navigator.vibrate?.([60, 40, 140]); } break;
       case 'wipe': sfx('no'); V.shake = 12; break; case 'retry': V.flash = 14; V.fcol = '#fff'; V.tip = { s: "BACK ON YOUR FEET! LET'S GO!", t: 130 }; break; case 'revive': sfx('revive'); break;
       case 'month': V.month = { m: e.a, t: 190 }; break; case 'memory': V.card = { m: e.a, t: 210 }; sfx('memory'); break;
-      case 'scene': { const n = SCENES[e.a].n; if (n !== 'boss') music(SONG[n]); break; } case 'lock': if (e.a === 1) music('carol'); break;
+      case 'scene': { const n = SCENES[e.a].n; if (n !== 'boss') music(SONG[n]); break; } case 'lock': if (e.a === 1) music('carol'); else if (ZONES[s.zi]?.waves[0][0] === 'peanut') say(2, ['OH NO...', 'PEANUTS!'], 120); break;
       case 'go': V.go = 150; sfx('go'); break; case 'sleigh': sfx('ho'); V.tip = { s: 'LOOK OUT! DOOM CLAUS FLYBY!', t: 120 }; break; case 'gift': sfx('coin'); break; case 'pop': sfx('pop'); spark(x, y - 8, 6, ['#fff', '#bfe3ff'], 1.4, 12); break;
       case 'wind': break; case 'summon': sfx('ho'); break; case 'jump': case 'land': case 'thud': case 'launch': case 'print': case 'ki': sfx(e.k); if (e.k === 'thud') spark(e.x, e.y, 5, ['#fff', '#c9c4dd'], 1.2, 12); break;
     }
@@ -74,12 +75,12 @@ function player(s, p, cx) {
   if (p.ss && p.st !== 'ko') aura(x, y, p.c === 2); const al = p.inv && p.st !== 'sp' && !p.md && V.t % 8 < 4 && p.st !== 'win' ? .45 : 1;      // just got hit: flicker, never vanish
   const n = CH[p.c] + (p.ss ? 'S' : '') + '.' + pose(p); if (p.st === 'sp' && p.c === 2 && p.s > 22) for (let i = 3; i > 0; i--) spr(n, x - p.f * i * 11, y, p.f, i % 2 ? 'g' : 'b', .28);
   if (p.gn) { spr(n, x - 1, y, p.f, 'g', .5 + .3 * Math.sin(V.t * .3)); spr(n, x + 1, y, p.f, 'g', .5); }
-  spr(n, x, y, p.f, '', al); if (p.md) spr(n, x, y, p.f, ['g', 'w', 'b'][V.t / 4 % 3 | 0], .5); if (p.hs && p.st !== 'sp' && (p.st === 'hurt' || p.st === 'fall')) spr(n, x, y, p.f, 'w', .8);
+  spr(n, x, y, p.f, '', al); if (atPark(p.x)) ears(n, x, y, p.f, al); if (p.md) spr(n, x, y, p.f, ['g', 'w', 'b'][V.t / 4 % 3 | 0], .5); if (p.hs && p.st !== 'sp' && (p.st === 'hurt' || p.st === 'fall')) spr(n, x, y, p.f, 'w', .8);
   if (p.sk && p.z <= 0 && !['fall', 'down', 'ko', 'win'].includes(p.st)) { const L = p.c === 2 ? [-16, -10, 9, 15] : [-7, -2, 4, 9]; for (const d of L) { ctx.fillStyle = '#0a0812'; ctx.fillRect(Math.round(x + d * p.f) - 2, gy - 1, 4, 4); ctx.fillStyle = V.t % 6 < 3 ? '#ff6fae' : '#ffd3e6'; ctx.fillRect(Math.round(x + d * p.f) - 1, gy, 2, 2); } }
   if (p.st === 'ko') for (let i = 0; i < 3; i++) { const a = V.t * .1 + i * 2.1; text('*', x + Math.cos(a) * 12, y - 20 + Math.sin(a) * 4, '#ffe27a', { o: '#1a1330' }); }
   if (p.st === 'ko' && s.mode === 'play' && !s.wo) text(Math.max(1, Math.ceil((KOT(s) - p.s) / 60)), x, y - 46, '#fff', { s: 2, c: 1, o: '#5a1030', ow: 2 });      // seconds until they get up
   if (p.ss && s.mode === 'play' && p.st !== 'ko' && (p.ss > 180 || V.t % 16 < 11)) text(Math.ceil(p.ss / 60), x, y - (p.c === 2 ? 58 : 64) - 25, p.ss > 180 ? '#ffe27a' : '#fff', { s: 2, c: 1, o: '#8c1230', ow: 2 });      // seconds of Super Saiyan left
-  if (p.c === V.me && V.showMe) { const b = y - (p.c === 2 ? 58 : 64) - (p.ss ? 6 : 0) + (V.t % 40 < 20 ? 0 : 1); ctx.fillStyle = '#06060e'; ctx.fillRect(Math.round(x) - 5, b, 11, 4); ctx.fillRect(Math.round(x) - 3, b + 3, 7, 3); ctx.fillStyle = '#ffe27a'; ctx.fillRect(Math.round(x) - 4, b + 1, 9, 2); ctx.fillRect(Math.round(x) - 2, b + 3, 5, 1); ctx.fillRect(Math.round(x), b + 4, 1, 1); }
+  if (p.c === V.me && V.showMe) { const b = y - (p.c === 2 ? 58 : 64) - (p.ss ? 6 : atPark(p.x) ? 11 : 0) + (V.t % 40 < 20 ? 0 : 1); ctx.fillStyle = '#06060e'; ctx.fillRect(Math.round(x) - 5, b, 11, 4); ctx.fillRect(Math.round(x) - 3, b + 3, 7, 3); ctx.fillStyle = '#ffe27a'; ctx.fillRect(Math.round(x) - 4, b + 1, 9, 2); ctx.fillRect(Math.round(x) - 2, b + 3, 5, 1); ctx.fillRect(Math.round(x), b + 4, 1, 1); }
 }
 function zzz(x, y) { for (let i = 0; i < 3; i++) { const t = (V.t * .7 + i * 22) % 66; text('Z', x + 6 + t * .22 + Math.sin(t * .15) * 2, y - 14 - t * .5, `rgba(255,255,255,${1 - t / 66})`, { s: t > 34 ? 2 : 1 }); } }
 function foe(s, e, cx) {
@@ -113,7 +114,7 @@ export function draw(s, view = {}) {
   let cx = Math.round(clamp(s.cam + (V.off.get('cam')?.x || 0), 0, LEN - VW)); const sh = V.shake ? Math.round((R() - .5) * V.shake) : 0, sv = V.shake ? Math.round((R() - .5) * V.shake * .7) : 0;
   ctx.fillStyle = '#0b0a18'; ctx.fillRect(0, 0, VW, VH); ctx.save(); ctx.translate(sh, sv);
   const here = SCENES.filter(q => q.x < cx + VW && q.x + q.w > cx); for (const q of here) scene(q.n, cx - q.x, q.x - cx, q.x + q.w - cx);
-  for (const q of here) { for (const [who, ox, dy = 0] of q.cam) { const x = q.x + ox - cx; if (x < -20 || x > VW + 20) continue; shadow(x, 149 + dy, 9, .22); const n = nearestP(s, q.x + ox); spr(`${who}.${s.lk ? 'cheer.' + ((V.t + ox * 3) / 12 % 2 | 0) : 'idle.' + ((V.t + ox * 5) / 26 % 2 | 0)}`, x, 149 + dy, n.x >= q.x + ox ? 1 : -1); } for (const [t, ox] of q.lab) { const x = q.x + ox - cx, w = tw(t) + 8; if (x > -60 && x < VW + 60) { box(x - w / 2, 79, w, 11, '#c22a44', '#ffe27a'); text(t, x, 81, '#fff', { c: 1 }); } } }
+  for (const q of here) { for (const [who, ox, dy = 0] of q.cam) { const x = q.x + ox - cx; if (x < -20 || x > VW + 20) continue; shadow(x, 149 + dy, 9, .22); const n = nearestP(s, q.x + ox); const k = `${who}.${s.lk ? 'cheer.' + ((V.t + ox * 3) / 12 % 2 | 0) : 'idle.' + ((V.t + ox * 5) / 26 % 2 | 0)}`, f = n.x >= q.x + ox ? 1 : -1; spr(k, x, 149 + dy, f); if (q === PARK) ears(k, x, 149 + dy, f); } for (const [t, ox] of q.lab) { const x = q.x + ox - cx, w = tw(t) + 8; if (x > -60 && x < VW + 60) { box(x - w / 2, 79, w, 11, '#c22a44', '#ffe27a'); text(t, x, 81, '#fff', { c: 1 }); } } }
   // everything on the street, back to front
   const L = []; for (const p of s.pl) L.push([p.y, () => player(s, p, cx)]); for (const e of s.en) L.push([e.y - (e.st === 'dead' ? 1 : 0), () => foe(s, e, cx)]); for (const q of s.sh) L.push([q.y + .5, () => shot(s, q, cx)]);
   for (const i of s.it) L.push([i.y, () => { if (i.l < 180 && i.l % 10 < 4) return; const y = i.y - i.z - 2 - Math.sin(V.t * .08 + i.id) * 2; shadow(i.x - cx, i.y, 8); if (V.t % 50 < 6) spr(`item.${i.k}.0`, i.x - cx, y, 1, 'w'); else spr(`item.${i.k}.0`, i.x - cx, y); }]);

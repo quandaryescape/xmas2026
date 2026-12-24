@@ -228,7 +228,7 @@ def head(face, hair, hc, hd, hl, eye='4a3020', brow=None, cap=None, glasses=Fals
 def person(hd, top, pants, shoe=SHOE, sleeve=None, fore=None, shin=None, sk=None, kid=False, **k):
     sk = sk or ramp('8a4a3c', 'd8946f', 'f8c6a0', 'ffe2c6')
     d = dict(skin=sk, top=top, sleeve=sleeve or top, fore=fore or sk, pants=pants, shin=shin or pants, shoe=shoe, chest=7.2, waist=6.6, sw=4.4, torso=15, ra=(3.1, 2.5, 2.6), rl=(4.2, 3.5, 2.9))
-    d['headfn'] = lambda f, at, face, H=hd: f.map(H['rows'], H['pal'], (at[0]-.5, at[1]+H['drop']))
+    d['headfn'] = lambda f, at, face, H=hd: (f.map(H['rows'], H['pal'], (at[0]-.5, at[1]+H['drop'])), f.top(H['rows'], (at[0]-.5, at[1]+H['drop'])))
     if kid: d.update(leg=.6, legs=(7.4, 7.4), torso=9.5, arm=(6, 6), chest=5.4, waist=5.2, sw=3.2, ra=(2.7, 2.3, 2.4), rl=(3.4, 2.9, 2.6))
     d.update(k); return d
 

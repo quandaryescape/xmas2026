@@ -1,5 +1,5 @@
 // Menus, rooms, the game loop and the ending.
-import * as gfx from './gfx.js'; import { spr, text, tw, box, scene, shadow, wrap, canvas, VW, VH } from './gfx.js';
+import * as gfx from './gfx.js'; import { spr, text, tw, box, scene, shadow, wrap, canvas, VW, VH, ears } from './gfx.js';
 import { newGame, step, setSS, CH } from './sim.js'; import { SCENES, MONTHS, MSUB } from './level.js';
 import { V, resetView, events, viewTick, draw, smooth, face, MSCENE } from './world.js'; import { initAudio, music, sfx, toggleSound, soundOn } from './audio.js';
 import { BTN as K, bits, clearKeys, initPad, measure, hooks } from './pad.js'; import { Net } from './net.js';
@@ -98,12 +98,12 @@ function drawHow() {
 }
 // ---- the album at the end: the drawn postcards with everybody in them ----
 const WHO = [{}, { a: [['mom', 'sis2', 'mb2w', 'capguy'], ['bro', 'sis', 'mb2']], k: ['girl', 'boy', 'teen'] }, { a: [['stevee', 'piper']] }, {}, {}, { a: [['mom2', 'dad', 'blonde2', 'sis2', 'capguy'], ['bride', 'groom']] }, { a: [['matt', 'shelise']], k: ['kida', 'kidb'] }, { a: [['pirate']] }, {}, { a: [['steverun', 'mmom', 'mdad']] }, { a: [['joe', 'dal']] },
-  { a: [['mbro', 'mbrow', 'msis', 'msish'], ['mdad2', 'mmom2', 'mom2', 'dad', 'blonde'], ['sisb', 'stache', 'apron', 'capguy', 'bro2', 'navy']], k: ['girl', 'boy', 'teen'] }], CAMX = [60, 120, 80, 110, 90, 90, 100, 90, 110, 500, 60, 150], cards = [];
+  { a: [['mbro', 'mbrow', 'msis', 'msish'], ['mdad2', 'mmom2', 'mom2', 'dad', 'blonde'], ['sisb', 'stache', 'apron', 'capguy', 'bro2', 'navy']], k: ['girl', 'boy', 'teen'] }], CAMX = [60, 170, 80, 110, 90, 90, 100, 90, 110, 500, 60, 150], cards = [];
 function postcard(m) {
   if (cards[m]) return cards[m]; const c = canvas(VW, VH), g = c.getContext('2d'); g.imageSmoothingEnabled = false; const n = m === 5 ? 'wedding' : MSCENE[m]; scene(n, CAMX[m], 0, VW, g); const { a: rows = [], k: kids = [] } = WHO[m], W = [];      // adults in rows, kids between the heroes
   const holds = k => /^(bro|stache|capguy|mb2)$/.test(k);      // carrying a toddler: drawn in front of the neighbours
   rows.forEach((r, j) => r.map((k, i) => [k, i]).sort((a, b) => holds(a[0]) - holds(b[0])).forEach(([k, i]) => W.push([k, 128 + (i - (r.length - 1) / 2) * (r.length > 5 ? 31 : 34), 166 - (rows.length - 1 - j) * 20]))); kids.forEach((k, i) => W.push([k, [106, 156, 212][i], 188]));
-  const sh = (x, y, r) => { g.fillStyle = 'rgba(10,8,30,.28)'; g.fillRect(x - r, y - 1, r * 2, 3); }; W.forEach(([k, x, y]) => { sh(x, y, 10); spr(k + '.cheer.0', x, y, x > 128 ? -1 : 1, '', 1, g); }); [[0, 84], [1, 128], [2, 182]].forEach(([q, x]) => { sh(x, 200, q === 2 ? 20 : 11); spr(CH[q] + (G.ss && q === G.me ? 'S' : '') + '.win.' + (m % 2), x, 200, q === 2 ? -1 : 1, '', 1, g); }); return cards[m] = c;
+  const sh = (x, y, r) => { g.fillStyle = 'rgba(10,8,30,.28)'; g.fillRect(x - r, y - 1, r * 2, 3); }; W.forEach(([k, x, y]) => { sh(x, y, 10); spr(k + '.cheer.0', x, y, x > 128 ? -1 : 1, '', 1, g); if (m === 1) ears(k + '.cheer.0', x, y, x > 128 ? -1 : 1, 1, g); }); [[0, 84], [1, 128], [2, 182]].forEach(([q, x]) => { sh(x, 200, q === 2 ? 20 : 11); const k = CH[q] + (G.ss && q === G.me ? 'S' : '') + '.win.' + (m % 2); spr(k, x, 200, q === 2 ? -1 : 1, '', 1, g); if (m === 1) ears(k, x, 200, q === 2 ? -1 : 1, 1, g); }); return cards[m] = c;
 }
 function drawEnd() {
   back(.45); flakes(); const t = G.t;

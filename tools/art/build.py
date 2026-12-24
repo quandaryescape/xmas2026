@@ -30,6 +30,8 @@ def pack(frames, name, W=1024):
 if __name__ == '__main__':
     os.makedirs(OUT, exist_ok=True); fr = heroes.build(); fr.update(people.build()); fr.update(family.build()); fr.update(foes.build())
     meta = {'sprites': pack(fr, 'sprites')}; meta['font'] = {k: v for k, v in font.G.items()}; meta['scenes'] = {}; tot = 0
+    who = dict(rhett=0, mary=1, chelina=2, mom=1, sis=1, bro=0, sis2=1, capguy=0, girl=1, boy=0, teen=0)      # mouse ears: plain, with a bow, dog size
+    meta['hats'] = {k: [*im.hat, who[k.split('.')[0]]] for k, im in fr.items() if k.split('.')[0] in who and getattr(im, 'hat', None)}
     for n, W, F, M, G in scenes.render_all():
         meta['scenes'][n] = [W, scenes.S[n][1], scenes.S[n][2]]
         for l, im in (('f', F), ('m', M), ('g', G)):

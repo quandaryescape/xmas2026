@@ -47,9 +47,11 @@ def mascot(body, y=-20, sho=(7, -2), legw=4, limb=ramp('241c2c', '3a3044', '544a
         return f.image(rot=90 if mode == 'down' else 0)
     return {'walk.0': one('walk', 0), 'walk.1': one('walk', 1), 'walk.2': one('walk', 2), 'walk.3': one('walk', 3), 'wind.0': one('wind'), 'atk.0': one('atk'), 'hurt.0': one('hurt'), 'down.0': one('down')}
 
-def b_churro(f, c, m, i):
-    R = ramp('7a3c14', 'b8682a', 'e09a4c', 'f8cc84')
-    f.cap((c[0]-1, c[1]-17), (c[0], c[1]+9), 6, 6.4, R, decal=lambda u, v, i, x, y: R[0] if (abs(v) % .5) < .1 else (W if (x*7+y*13) % 11 == 0 else None)); face(f, c[0]+1, c[1]-8, m, 2.7)
+def b_peanut(f, c, m, i):          # one big angry peanut, shell and all
+    x, y = c; R = ramp('8c5a2a', 'c08c4c', 'e6bc7c', 'fae2ae'); cx, cy = round(x), round(y)
+    def shell(u, v, i, X, Y): a, b = int(X)-cx, int(Y)-cy; return R[max(0, i-1)] if (a+b*2) % 6 == 0 and (b % 3) != 0 or (a-b*2) % 6 == 0 and (b % 3) == 1 else None
+    f.cap((x, y-10), (x, y+3), 6, 6.6, R, grp=40, decal=shell); f.ell((x, y+3.5), 9.4, 8.4, R, grp=40, decal=shell); f.ell((x, y-11.5), 8.4, 8, R, grp=40, decal=shell)
+    f.cap((x-.5, y-19.5), (x-2, y-21.5), 1.4, .9, R, grp=39); face(f, x+1, y-12, m, 3.2)
 def b_pizza(f, c, m, i):
     x, y = c; CH = ramp('b06a10', 'e8a420', 'fcd048', 'fff09a')
     f.poly([(x-12, y-13), (x+13, y-13), (x+1, y+13)], CH, shade=lambda X, Y: 2 if (X-x)+(Y-y)*.5 < 5 else 1)
@@ -530,6 +532,11 @@ def items():
         for k in range(6): f.cap((-20+k*8, -44), (-20+k*8, -1), 1.3, 1.3, STEEL)
         f.cap((-21, -45), (21, -45), 2.2, 2.2, STEEL); f.cap((-21, -2), (21, -2), 2.2, 2.2, STEEL)
     I['fx.cage.0'] = item(cage, 60)
+    EAR = ramp('16131f', '262333', '3a3648', '6a667c')
+    for k, (r, xs, y) in enumerate(((4.9, (-7, 7), -3.4), (4.9, (-7, 7), -3.4), (3.6, (-4.6, 3.4), -3.2))):      # plain, with a bow, dog size
+        f = Fig(); f.cap((xs[0]+1.5, 1), (xs[1]-1.5, 1), 1.1, 1.1, EAR); [f.ell((x, y), r, r, EAR) for x in xs]
+        if k == 1: f.ell((-3, -.6), 3.1, 2.5, REDR); f.ell((3, -.6), 3.1, 2.5, REDR); f.ell((0, -.6), 1.4, 1.5, REDR, bias=.3); [f.dot(x, y, W) for x, y in ((-4, -1), (-2.6, .4), (3, -1.4), (4, .2))]
+        I[f'fx.ears.{k}'] = f.image()
     # Doom Claus's sleigh for the flyover
     f = Fig(120, 72, 60, 64); f.cap((-34, -8), (26, -8), 2, 2, GOLD); f.cap((26, -8), (36, -16), 2, 1.6, GOLD); [f.cap((x, -9), (x, -16), 1.4, 1.4, GOLD) for x in (-20, 14)]
     f.poly([(-34, -38), (-24, -26), (18, -26), (30, -34), (26, -14), (-28, -14)], REDR, shade=lambda X, Y: 3 if Y < -28 else 1 if Y > -18 else 2); f.cap((-33, -38), (-24, -27), 1.8, 1.8, GOLD); f.cap((-24, -26), (18, -26), 1.6, 1.6, GOLD)
@@ -539,7 +546,7 @@ def items():
 
 def build():
     out = {}
-    M = {'churro': mascot(b_churro, -21, (5, -1), 3), 'pizza': mascot(b_pizza, -22, (7, -4), 3), 'cone': mascot(b_cone, -20, (6, 0), 4), 'cake': mascot(b_cake, -20, (13, 2), 7, shoe=PNK),
+    M = {'peanut': mascot(b_peanut, -21, (7, 1), 3.5), 'pizza': mascot(b_pizza, -22, (7, -4), 3), 'cone': mascot(b_cone, -20, (6, 0), 4), 'cake': mascot(b_cake, -20, (13, 2), 7, shoe=PNK),
          'popcorn': mascot(b_popcorn, -21, (9, -3), 4), 'ginger': mascot(b_ginger, -19, (6, -1), 3.5, limb=ramp('6a3414', 'a05a28', 'cc8040'), glove=ramp('6a3414', 'a05a28', 'cc8040', 'eaa868'), shoe=ramp('6a3414', 'a05a28', 'cc8040', 'eaa868')),
          'barrel': mascot(b_barrel, -22, (10, 0), 5), 'turkey': mascot(b_turkey, -19, (7, 0), 4, limb=ramp('8a5a10', 'd89a28', 'f8c83c'), shoe=GOLD, glove=BRN), 'caps': mascot(b_caps, -20, (10, 1), 4)}
     M.update(humanoids())

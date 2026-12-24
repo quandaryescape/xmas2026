@@ -34,3 +34,9 @@ export function walk() {
   window.__G.scr = 'load'; g.imageSmoothingEnabled = false; g.fillStyle = '#000'; g.fillRect(0, 0, 1024, 896); const s = mk('istanbul', 250); s.zi = lv.ZONES.findIndex(q => q.x > s.cam); run(s, 90, () => [2, 0, 0]); W.V.month = W.V.tip = null;
   for (let i = 0; i < 16; i++) { W.draw(s, {}); g.drawImage(cv, 0, 110, 256, 112, (i % 4) * 256, (i >> 2) * 112, 256, 112); run(s, 8, () => [2, 0, 0]); } return show();
 }
+// Disneyland: walking in, peanuts arriving, mid-fight, knocked down
+export function park() {
+  window.__G.scr = 'load'; g.imageSmoothingEnabled = false; let s = mk('disney', 4); run(s, 60, () => [2, 0, 0]); W.V.month = W.V.tip = null; W.draw(s, {}); quad(0);
+s = mk('disney', 120); run(s, 95); W.V.month = W.V.tip = null; W.draw(s, {}); quad(1); run(s, 110, (q, i) => [i % 16 < 3 ? 16 : 0, 0, 0]); W.V.month = W.V.tip = null; W.draw(s, {}); quad(2);
+  for (let i = 0; i < 500 && !s.en.some(e => e.st === 'fall' || e.st === 'dead'); i++) run(s, 1, q => [q.t % 16 < 3 ? 16 : 0, 0, 0]); run(s, 6); W.V.month = W.V.tip = null; W.draw(s, {}); quad(3); return show();
+}

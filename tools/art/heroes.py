@@ -337,6 +337,7 @@ def dog(ps, gold=False):
         for k, (x, y, s) in enumerate(((1, -4, 9), (-2, -4, 11), (-5, -2, 10), (-8, 3, 9), (-11, 8, 8))):
             b = R(x, y); tip = (b[0]-s*.62, b[1]-s*.85)
             f.poly([(b[0]-3, b[1]+2), (b[0]+3, b[1]+.5), tip], ramp('e09a18', 'ffd83a', 'fff6a0'), grp=99+k, shade=lambda X, Y, b=b: 2 if X > b[0]-1 else 1)
+    q = R(-1, -5.4); f.hat = (int(round(q[0])), int(round(q[1])))
     if ps['rot'] == 180:
         im = f.image(); return im.transpose(Image.ROTATE_180)
     return f.image(rot=ps['rot'])

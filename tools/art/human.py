@@ -50,7 +50,7 @@ def human(sp, ps, fig=None):
     hc = (ch[0]+1+ps['head'][0]+sp.get('hdx', 0), ch[1]+2.6+ps['head'][1])
     if sp.get('headfn'): sp['headfn'](f, hc, ps['face'])
     else:
-        hd = sp['heads']; f.map(hd.get(ps['face'], hd['n']), sp['pal'], hc)
+        hd = sp['heads']; rows = hd.get(ps['face'], hd['n']); f.map(rows, sp['pal'], hc); f.top(rows, hc)
     out['hn'] = arm(sn, ps['hn'], ps['bn'], 0)
     if sp.get('front'): sp['front'](f, ps, out)
     return f

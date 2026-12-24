@@ -10,7 +10,7 @@ export const HERO = [
 ];
 const ATK = { p1: [15, 3, 8, 1, 1.2], p2: [16, 3, 8, 1, 1.6], up: [26, 6, 13, 2, 3.4], kick: [25, 5, 12, 2, 3.2] };   // length, active from/to, power, knock
 export const FOE = {
-  elf: { b: 'throw', hp: 22, sp: .75, d: 5, r: 24, shot: 'snow' }, crown: { b: 'melee', hp: 28, sp: .6, d: 6, r: 34 }, churro: { b: 'melee', hp: 24, sp: .85, d: 5, r: 26 },
+  elf: { b: 'throw', hp: 22, sp: .75, d: 5, r: 24, shot: 'snow' }, crown: { b: 'melee', hp: 28, sp: .6, d: 6, r: 34 }, peanut: { b: 'melee', hp: 24, sp: .85, d: 5, r: 26 },
   gull: { b: 'fly', hp: 15, sp: 1.1, d: 5 }, boxbot: { b: 'melee', hp: 36, sp: .5, d: 6, r: 28 }, ninja: { b: 'melee', hp: 26, sp: 1.05, d: 6, r: 38 }, pizza: { b: 'melee', hp: 26, sp: .8, d: 5, r: 26 },
   statue: { b: 'melee', hp: 62, sp: .42, d: 9, r: 40, big: 1 }, raccoon: { b: 'charge', hp: 22, sp: 1, d: 6 }, mosq: { b: 'fly', hp: 13, sp: 1.3, d: 4 }, cone: { b: 'melee', hp: 26, sp: .7, d: 5, r: 26 },
   cake: { b: 'melee', hp: 74, sp: .36, d: 8, r: 34, big: 1 }, caps: { b: 'melee', hp: 26, sp: .85, d: 5, r: 26 }, rex: { b: 'melee', hp: 88, sp: .55, d: 10, r: 42, big: 1 }, plane: { b: 'fly', hp: 20, sp: 1.45, d: 6 },
